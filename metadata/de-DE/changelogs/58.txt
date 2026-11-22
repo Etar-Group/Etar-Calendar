@@ -1,0 +1,8 @@
+- Widgets für Monats- und Wochenansicht hinzugefügt
+- Ansichtsicons in der Symbolleiste für den schnellen Zugriff auf Monat, Woche und Tag hinzugefügt
+- Versand von Einladungen beim Importieren von ICS-Terminen verhindert
+- Kalenderauswahl pro Widget hinzugefügt
+- ICS-Kalenderexport hinzugefügt
+- E-Mail-Adressen von Gästen beim Duplizieren eines Termins bleiben erhalten
+- Auswahlpicker für benutzerdefinierte Erinnerungen hinzugefügt
+- Fehlerbehebungen
