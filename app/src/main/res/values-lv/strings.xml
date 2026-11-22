@@ -271,4 +271,16 @@
     <string name="preferences_days_per_week_title">Dienas nedēļā</string>
     <string name="preferences_days_per_week_dialog">Dienas nedēļā</string>
     <string name="preferences_default_event_duration_title">Notikumu noklusējuma ilgums</string>
+    <string name="reminder_email_suffix">kā e-pasta ziņojums</string>
+    <string name="reminder_after">%1$s pēc</string>
+    <string name="reminder_before">%1$s pirms</string>
+    <string name="reminder_alarm">Brīdinājums</string>
+    <string name="reminder_email">E-pasta ziņojums</string>
+    <string name="reminder_notification">Paziņojums</string>
+    <string name="reminder_unit_weeks">Nedēļas</string>
+    <string name="reminder_unit_days">Dienas</string>
+    <string name="reminder_unit_hours">Stundas</string>
+    <string name="reminder_unit_minutes">Minūtes</string>
+    <string name="custom_reminder_title">Iestatīt atgādinājuma laiku</string>
+    <string name="custom_reminder_label">Pielāgots…</string>
 </resources>
