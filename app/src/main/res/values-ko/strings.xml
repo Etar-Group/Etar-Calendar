@@ -370,4 +370,16 @@
     <string name="widget_configure_title">위젯 캘린더</string>
     <string name="widget_configure_description">이 위젯에 표시할 이벤트가 포함된 캘린더를 선택하세요:</string>
     <string name="widget_configure_save">저장</string>
+    <string name="custom_reminder_label">사용자 설정…</string>
+    <string name="custom_reminder_title">리마인더 시간 설정</string>
+    <string name="reminder_unit_minutes">분</string>
+    <string name="reminder_unit_hours">시간</string>
+    <string name="reminder_unit_days">일</string>
+    <string name="reminder_unit_weeks">주</string>
+    <string name="reminder_notification">알림</string>
+    <string name="reminder_email">이메일</string>
+    <string name="reminder_alarm">알람</string>
+    <string name="reminder_before">%1$s 전</string>
+    <string name="reminder_after">%1$s 후</string>
+    <string name="reminder_email_suffix">이메일로</string>
 </resources>
