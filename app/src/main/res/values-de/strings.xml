@@ -390,7 +390,7 @@
     <string name="widget_configure_description">Wähle die Kalender aus, deren Termine in diesem Widget angezeigt werden sollen:</string>
     <string name="widget_configure_save">Speichern</string>
     <string name="custom_reminder_label">Benutzerdefiniert…</string>
-    <string name="custom_reminder_title">Erinnerungszeit setzen</string>
+    <string name="custom_reminder_title">Erinnerungszeit festlegen</string>
     <string name="reminder_unit_minutes">Minuten</string>
     <string name="reminder_unit_hours">Stunden</string>
     <string name="reminder_unit_days">Tage</string>
