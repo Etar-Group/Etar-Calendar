@@ -406,4 +406,16 @@
     <string name="widget_configure_title">Kalendáře ve widgetu</string>
     <string name="widget_configure_description">Vyberte kalendáře, jejichž události mají být zobrazeny v tomto widgetu:</string>
     <string name="widget_configure_save">Uložit</string>
+    <string name="custom_reminder_label">Vlastní…</string>
+    <string name="custom_reminder_title">Nastavit čas připomenutí</string>
+    <string name="reminder_unit_minutes">Minuty</string>
+    <string name="reminder_unit_hours">Hodiny</string>
+    <string name="reminder_unit_days">Dny</string>
+    <string name="reminder_unit_weeks">Týdny</string>
+    <string name="reminder_notification">Oznámení</string>
+    <string name="reminder_email">E-mail</string>
+    <string name="reminder_alarm">Budík</string>
+    <string name="reminder_before">%1$s předem</string>
+    <string name="reminder_after">%1$s po</string>
+    <string name="reminder_email_suffix">jako e-mail</string>
 </resources>
