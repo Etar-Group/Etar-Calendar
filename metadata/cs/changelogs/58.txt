@@ -1,0 +1,8 @@
+- Přidány widgety pro měsíční a týdenní zobrazení
+- Do panelu nástrojů byly přidány ikony zobrazení pro rychlý přístup k měsíčnímu, týdennímu a dennímu zobrazení
+- Zabránění odesílání pozvánek při importu událostí ve formátu ICS
+- Přidána možnost výběru kalendáře pro jednotlivé widgety
+- Přidán export kalendáře ve formátu ICS
+- Zachování adres hostů při duplikování události
+- Přidán vlastní výběr připomenutí
+- Opravy chyb
