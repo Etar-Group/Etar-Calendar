@@ -363,7 +363,6 @@ public class EditEventHelper {
         if (uri == null) {
             // Add hasAttendeeData for a new event
             values.put(Events.HAS_ATTENDEE_DATA, 1);
-            values.put(Events.STATUS, Events.STATUS_CONFIRMED);
             eventIdIndex = ops.size();
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(
                     Events.CONTENT_URI).withValues(values);
@@ -403,7 +402,6 @@ public class EditEventHelper {
             values.put(Events.ORIGINAL_INSTANCE_TIME, begin);
             boolean allDay = originalModel.mAllDay;
             values.put(Events.ORIGINAL_ALL_DAY, allDay ? 1 : 0);
-            values.put(Events.STATUS, originalModel.mEventStatus);
 
             eventIdIndex = ops.size();
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(
@@ -426,7 +424,6 @@ public class EditEventHelper {
                     updatePastEvents(ops, originalModel, model.mOriginalStart);
                 }
                 eventIdIndex = ops.size();
-                values.put(Events.STATUS, originalModel.mEventStatus);
                 ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(values)
                         .build());
             } else {
@@ -449,7 +446,6 @@ public class EditEventHelper {
 
                     // Create a new event with the user-modified fields
                     eventIdIndex = ops.size();
-                    values.put(Events.STATUS, originalModel.mEventStatus);
                     ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(
                             values).build());
                 }
@@ -1287,7 +1283,8 @@ public class EditEventHelper {
         model.setEventColor(Utils.getDisplayColorFromColor(context, rawEventColor));
 
         model.mAccessLevel = accessLevel;
-        model.mEventStatus = cursor.getInt(EVENT_INDEX_EVENT_STATUS);
+        model.mEventStatus = cursor.isNull(EVENT_INDEX_EVENT_STATUS)
+                ? CalendarEventModel.EVENT_STATUS_NONE : cursor.getInt(EVENT_INDEX_EVENT_STATUS);
 
         boolean hasRRule = !TextUtils.isEmpty(rRule);
 
@@ -1479,7 +1476,11 @@ public class EditEventHelper {
 
         int accessLevel = model.mAccessLevel;
         values.put(Events.ACCESS_LEVEL, accessLevel);
-        values.put(Events.STATUS, model.mEventStatus);
+        // "No status" is not written at all: new events then get a NULL status, existing events
+        // keep theirs. Explicitly writing NULL would crash the CalendarProvider on updates.
+        if (model.mEventStatus != CalendarEventModel.EVENT_STATUS_NONE) {
+            values.put(Events.STATUS, model.mEventStatus);
+        }
         if (model.isEventColorInitialized()) {
             if (model.getEventColor() == model.getCalendarColor()) {
                 values.put(Events.EVENT_COLOR_KEY, NO_EVENT_COLOR);

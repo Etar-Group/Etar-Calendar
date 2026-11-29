@@ -389,4 +389,9 @@
     <string name="widget_configure_title">Widget-Kalender</string>
     <string name="widget_configure_description">Wähle die Kalender aus, deren Termine in diesem Widget angezeigt werden sollen:</string>
     <string name="widget_configure_save">Speichern</string>
+    <string name="event_status_label">Status</string>
+    <string name="event_status_none">Kein Status</string>
+    <string name="event_status_confirmed">Bestätigt</string>
+    <string name="event_status_tentative">Vorläufig</string>
+    <string name="event_status_canceled">Abgesagt</string>
 </resources>

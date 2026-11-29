@@ -735,6 +735,13 @@
     <string name="visibility_private">Private</string>
     <string name="visibility_public">Public</string>
 
+    <!-- Strings to describe event status array -->
+    <string name="event_status_label">Status</string>
+    <string name="event_status_none">No status</string>
+    <string name="event_status_confirmed">Confirmed</string>
+    <string name="event_status_tentative">Tentative</string>
+    <string name="event_status_canceled">Canceled</string>
+
     <!-- Strings to describe per week labels array -->
     <string name="two_days">2 days</string>
     <string name="three_days">3 days</string>

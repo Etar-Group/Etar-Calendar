@@ -156,6 +156,17 @@
                     android:textColor="@color/event_info_headline_transparent_color"
                     android:textSize="18sp" />
 
+                <TextView
+                    android:id="@+id/event_status"
+                    style="?android:attr/textAppearanceLarge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="16dip"
+                    android:paddingRight="16dip"
+                    android:textColor="@color/event_info_headline_transparent_color"
+                    android:textSize="18sp"
+                    android:visibility="gone" />
+
                 <!-- WHERE -->
                 <TextView
                     android:id="@+id/where"

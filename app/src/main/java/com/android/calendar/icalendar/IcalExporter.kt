@@ -37,7 +37,8 @@ class IcalExporter(private val context: Context) {
             Events.RRULE,               // 8
             Events.DURATION,            // 9
             Events._SYNC_ID,            // 10
-            Events.ORGANIZER            // 11
+            Events.ORGANIZER,           // 11
+            Events.STATUS               // 12
         )
 
         private const val INDEX_ID = 0
@@ -52,6 +53,7 @@ class IcalExporter(private val context: Context) {
         private const val INDEX_DURATION = 9
         private const val INDEX_SYNC_ID = 10
         private const val INDEX_ORGANIZER = 11
+        private const val INDEX_STATUS = 12
     }
 
     fun exportCalendar(calendarId: Long): VCalendar? {
@@ -87,6 +89,9 @@ class IcalExporter(private val context: Context) {
                 event.addProperty(VEvent.SUMMARY, title)
                 event.addProperty(VEvent.DESCRIPTION, description)
                 event.addProperty(VEvent.LOCATION, location)
+                if (!cursor.isNull(INDEX_STATUS)) {
+                    event.addProperty(VEvent.STATUS, IcalendarUtils.statusToIcal(cursor.getInt(INDEX_STATUS)))
+                }
 
                 if (allDay) {
                     val localTimeZone = Utils.getTimeZone(context, null)

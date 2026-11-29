@@ -1511,6 +1511,24 @@ public class MonthWeekEventsView extends SimpleWeekView {
             return mEvent.status == Events.STATUS_CANCELED;
         }
 
+        protected boolean isTentative() {
+            return mEvent.status == Events.STATUS_TENTATIVE;
+        }
+
+        /**
+         * Returns a copy of the paint with reduced opacity if the event is tentative,
+         * otherwise the paint itself.
+         */
+        protected Paint applyStatusAlpha(Paint paint) {
+            if (!isTentative()) {
+                return paint;
+            }
+            TextPaint tentativePaint = new TextPaint();
+            tentativePaint.set(paint);
+            tentativePaint.setAlpha(Utils.getEventStatusAlpha(mEvent.status, paint.getAlpha()));
+            return tentativePaint;
+        }
+
         protected boolean isDeclined() {
             return mEvent.selfAttendeeStatus == Attendees.ATTENDEE_STATUS_DECLINED;
         }
@@ -1531,6 +1549,8 @@ public class MonthWeekEventsView extends SimpleWeekView {
             mBoundaries.setRectangle(mFormat.getDaySpan(day), mFormat.getEventLines());
             mEventSquarePaint.setStyle(getRectanglePaintStyle());
             mEventSquarePaint.setColor(getRectangleColor());
+            mEventSquarePaint.setAlpha(Utils.getEventStatusAlpha(mEvent.status,
+                    mEventSquarePaint.getAlpha()));
             canvas.drawRect(r, mEventSquarePaint);
         }
 
@@ -1615,7 +1635,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
                 paint = canceledPaint;
             }
 
-            return paint;
+            return applyStatusAlpha(paint);
         }
 
         protected void drawText(Canvas canvas, ViewDetailsPreferences.Preferences preferences, int day) {
@@ -1646,7 +1666,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
         }
 
         protected Paint getTimesPaint() {
-            return isDeclined() ? mEventDeclinedExtrasPaint : mEventExtrasPaint;
+            return applyStatusAlpha(isDeclined() ? mEventDeclinedExtrasPaint : mEventExtrasPaint);
         }
 
         protected CharSequence getFormattedTime(ViewDetailsPreferences.Preferences preferences) {

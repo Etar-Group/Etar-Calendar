@@ -111,7 +111,10 @@ public class CalendarEventModel implements Serializable {
     public boolean mGuestsCanSeeGuests = false;
     public boolean mOrganizerCanRespond = false;
     public int mCalendarAccessLevel = Calendars.CAL_ACCESS_CONTRIBUTOR;
-    public int mEventStatus = Events.STATUS_CONFIRMED;
+    /** The event has no status (STATUS column is NULL), which is displayed like confirmed. */
+    public static final int EVENT_STATUS_NONE = -1;
+
+    public int mEventStatus = EVENT_STATUS_NONE;
     public int mAccessLevel = 0;
     public ArrayList<ReminderEntry> mReminders;
     public ArrayList<ReminderEntry> mDefaultReminders;
@@ -178,6 +181,8 @@ public class CalendarEventModel implements Serializable {
             mAvailability = availability;
             mAvailabilityExplicitlySet = true;
         }
+
+        mEventStatus = intent.getIntExtra(Events.STATUS, EVENT_STATUS_NONE);
 
         int accessLevel = intent.getIntExtra(Events.ACCESS_LEVEL, -1);
         if (accessLevel != -1) {
@@ -292,7 +297,7 @@ public class CalendarEventModel implements Serializable {
         mGuestsCanInviteOthers = false;
         mGuestsCanSeeGuests = false;
         mAccessLevel = 0;
-        mEventStatus = Events.STATUS_CONFIRMED;
+        mEventStatus = EVENT_STATUS_NONE;
         mOrganizerCanRespond = false;
         mCalendarAccessLevel = Calendars.CAL_ACCESS_CONTRIBUTOR;
         mCalendarAllowedReminders = null;

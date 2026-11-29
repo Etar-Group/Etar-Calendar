@@ -153,10 +153,16 @@ public class AgendaAdapter extends ResourceCursorAdapter {
             }
         }
 
-        int status = cursor.getInt(AgendaWindowAdapter.INDEX_STATUS);
+        int status = Utils.getEventStatus(cursor, AgendaWindowAdapter.INDEX_STATUS);
         if (status == Events.STATUS_CANCELED) {
             holder.title.setPaintFlags(holder.title.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        } else {
+            holder.title.setPaintFlags(holder.title.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
         }
+        // Views are recycled, so the opacity has to be reset for non-tentative events
+        float statusAlpha = Utils.getEventStatusAlpha(status, 0xff) / 255f;
+        holder.textContainer.setAlpha(statusAlpha);
+        holder.colorChip.setAlpha(statusAlpha);
 
         TextView title = holder.title;
         TextView when = holder.when;

@@ -313,6 +313,44 @@ public class IcalendarUtils {
     }
 
     /**
+     * Maps an iCalendar STATUS value to the corresponding {@link CalendarContract.Events}
+     * status constant.
+     *
+     * @return the event status, or -1 if the value is missing or unknown
+     */
+    public static int statusFromIcal(String status) {
+        if (status == null) return -1;
+        switch (status.trim().toUpperCase(java.util.Locale.ROOT)) {
+            case "TENTATIVE":
+                return CalendarContract.Events.STATUS_TENTATIVE;
+            case "CONFIRMED":
+                return CalendarContract.Events.STATUS_CONFIRMED;
+            case "CANCELLED":
+                return CalendarContract.Events.STATUS_CANCELED;
+            default:
+                return -1;
+        }
+    }
+
+    /**
+     * Maps a {@link CalendarContract.Events} status constant to an iCalendar STATUS value.
+     *
+     * @return the iCalendar value, or null if the status is unknown
+     */
+    public static String statusToIcal(int status) {
+        switch (status) {
+            case CalendarContract.Events.STATUS_TENTATIVE:
+                return "TENTATIVE";
+            case CalendarContract.Events.STATUS_CONFIRMED:
+                return "CONFIRMED";
+            case CalendarContract.Events.STATUS_CANCELED:
+                return "CANCELLED";
+            default:
+                return null;
+        }
+    }
+
+    /**
      * Returns an iCalendar formatted UTC date-time
      * ex: 20141120T120000Z for noon on Nov 20, 2014
      *

@@ -27,6 +27,7 @@ import android.content.Loader;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.database.MatrixCursor;
+import android.graphics.Color;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Handler;
@@ -69,6 +70,7 @@ public class CalendarAppWidgetService extends RemoteViewsService {
         Instances.END_DAY,
         Instances.DISPLAY_COLOR,
         Instances.SELF_ATTENDEE_STATUS,
+        Instances.STATUS,
     };
     static final int INDEX_ALL_DAY = 0;
     static final int INDEX_BEGIN = 1;
@@ -80,6 +82,7 @@ public class CalendarAppWidgetService extends RemoteViewsService {
     static final int INDEX_END_DAY = 7;
     static final int INDEX_COLOR = 8;
     static final int INDEX_SELF_ATTENDEE_STATUS = 9;
+    static final int INDEX_STATUS = 10;
     static final int MAX_DAYS = 31;
     private static final String TAG = "CalendarWidget";
     private static final String EVENT_SORT_ORDER = Instances.START_DAY + " ASC, "
@@ -195,6 +198,11 @@ public class CalendarAppWidgetService extends RemoteViewsService {
             long midnightHomeTz = time.normalize();
 
             return Math.min(midnightDeviceTz, midnightHomeTz);
+        }
+
+        static int withStatusAlpha(int color, int status) {
+            int alpha = Utils.getEventStatusAlpha(status, Color.alpha(color));
+            return (color & 0x00ffffff) | (alpha << 24);
         }
 
         static void updateTextView(RemoteViews views, int id, int visibility, String string) {
@@ -341,11 +349,11 @@ public class CalendarAppWidgetService extends RemoteViewsService {
                     if (selfAttendeeStatus == Attendees.ATTENDEE_STATUS_INVITED) {
                         views.setInt(R.id.agenda_item_color, "setImageResource",
                                 R.drawable.widget_chip_not_responded_bg);
-                        views.setInt(R.id.title, "setTextColor", displayColor);
+                        views.setInt(R.id.title, "setTextColor", withStatusAlpha(displayColor, eventInfo.status));
                     } else {
                         views.setInt(R.id.agenda_item_color, "setImageResource",
                                 R.drawable.widget_chip_responded_bg);
-                        views.setInt(R.id.title, "setTextColor", adaptiveAllDayTextColor);
+                        views.setInt(R.id.title, "setTextColor", withStatusAlpha(adaptiveAllDayTextColor, eventInfo.status));
                     }
                     if (selfAttendeeStatus == Attendees.ATTENDEE_STATUS_DECLINED) {
                         // 40% opacity
@@ -355,9 +363,9 @@ public class CalendarAppWidgetService extends RemoteViewsService {
                         views.setInt(R.id.agenda_item_color, "setColorFilter", displayColor);
                     }
                 } else if (selfAttendeeStatus == Attendees.ATTENDEE_STATUS_DECLINED) {
-                    views.setInt(R.id.title, "setTextColor", mDeclinedColor);
-                    views.setInt(R.id.when, "setTextColor", mDeclinedColor);
-                    views.setInt(R.id.where, "setTextColor", mDeclinedColor);
+                    views.setInt(R.id.title, "setTextColor", withStatusAlpha(mDeclinedColor, eventInfo.status));
+                    views.setInt(R.id.when, "setTextColor", withStatusAlpha(mDeclinedColor, eventInfo.status));
+                    views.setInt(R.id.where, "setTextColor", withStatusAlpha(mDeclinedColor, eventInfo.status));
 
                     views.setInt(R.id.agenda_item_color, "setImageResource",
                             R.drawable.widget_chip_responded_bg);
@@ -368,18 +376,21 @@ public class CalendarAppWidgetService extends RemoteViewsService {
                     if (selfAttendeeStatus == Attendees.ATTENDEE_STATUS_INVITED) {
                         views.setInt(R.id.agenda_item_color, "setImageResource",
                                 R.drawable.widget_chip_not_responded_bg);
-                        views.setInt(R.id.title, "setTextColor", displayColor);
-                        views.setInt(R.id.when, "setTextColor", displayColor);
-                        views.setInt(R.id.where, "setTextColor", displayColor);
+                        views.setInt(R.id.title, "setTextColor", withStatusAlpha(displayColor, eventInfo.status));
+                        views.setInt(R.id.when, "setTextColor", withStatusAlpha(displayColor, eventInfo.status));
+                        views.setInt(R.id.where, "setTextColor", withStatusAlpha(displayColor, eventInfo.status));
                     } else {
                         views.setInt(R.id.agenda_item_color, "setImageResource",
                                 R.drawable.widget_chip_responded_bg);
-                        views.setInt(R.id.title, "setTextColor", adaptiveTextColor);
-                        views.setInt(R.id.when, "setTextColor", adaptiveTextColor);
-                        views.setInt(R.id.where, "setTextColor", adaptiveTextColor);
+                        views.setInt(R.id.title, "setTextColor", withStatusAlpha(adaptiveTextColor, eventInfo.status));
+                        views.setInt(R.id.when, "setTextColor", withStatusAlpha(adaptiveTextColor, eventInfo.status));
+                        views.setInt(R.id.where, "setTextColor", withStatusAlpha(adaptiveTextColor, eventInfo.status));
                     }
                     views.setInt(R.id.agenda_item_color, "setColorFilter", displayColor);
                 }
+
+                views.setInt(R.id.agenda_item_color, "setImageAlpha",
+                        Utils.getEventStatusAlpha(eventInfo.status, 0xff));
 
                 if (eventInfo.status == Events.STATUS_CANCELED) {
                     views.setInt(R.id.title, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG);

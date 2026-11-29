@@ -2893,7 +2893,8 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
 
             layouts[i] = layout;
         }
-        layout.getPaint().setAlpha(Utils.getAdaptiveTextAlpha(mContext, mEventsAlpha, event.color));
+        layout.getPaint().setAlpha(Utils.getEventStatusAlpha(event.status,
+                Utils.getAdaptiveTextAlpha(mContext, mEventsAlpha, event.color)));
         return layout;
     }
 
@@ -3558,7 +3559,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         p.setStrokeWidth(EVENT_RECT_STROKE_WIDTH);
         p.setColor(color);
         int alpha = p.getAlpha();
-        p.setAlpha(mEventsAlpha);
+        p.setAlpha(Utils.getEventStatusAlpha(event.status, mEventsAlpha));
 
         // Draw the event rectangle
         if (!event.drawAsAllday() && event.isDrawStaggered() && event.getColumn() > 0) {

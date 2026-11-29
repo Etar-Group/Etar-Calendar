@@ -156,6 +156,11 @@ public class ImportActivity extends Activity {
         calIntent.putExtra(CalendarContract.Events.RRULE,
                 IcalendarUtils.uncleanseString(firstEvent.getProperty(VEvent.RRULE)));
 
+        int status = IcalendarUtils.statusFromIcal(firstEvent.getProperty(VEvent.STATUS));
+        if (status != -1) {
+            calIntent.putExtra(CalendarContract.Events.STATUS, status);
+        }
+
         if (firstEvent.mAttendees.size() > 0) {
             StringBuilder builder = new StringBuilder();
             for (Attendee attendee : firstEvent.mAttendees) {
