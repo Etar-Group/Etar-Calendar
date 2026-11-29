@@ -115,6 +115,15 @@ public class CalendarEventModel implements Serializable {
     public static final int EVENT_STATUS_NONE = -1;
 
     public int mEventStatus = EVENT_STATUS_NONE;
+
+    /**
+     * Whether this event can be given {@link Events#STATUS_CANCELED} without disappearing.
+     * The CalendarProvider creates no instances for canceled recurring events, and a canceled
+     * recurrence exception removes that occurrence, so only single events qualify.
+     */
+    public boolean canBeCanceled() {
+        return TextUtils.isEmpty(mRrule) && mOriginalSyncId == null && mOriginalId <= 0;
+    }
     public int mAccessLevel = 0;
     public ArrayList<ReminderEntry> mReminders;
     public ArrayList<ReminderEntry> mDefaultReminders;

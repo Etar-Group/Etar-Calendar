@@ -746,6 +746,12 @@ public class EditEventView implements View.OnClickListener, DialogInterface.OnCa
             mEventStatusValues.remove(noneIndex);
             labels.remove(noneIndex);
         }
+        // Canceled recurring events and exceptions are not shown by the CalendarProvider
+        if (!mModel.canBeCanceled() && mModel.mEventStatus != Events.STATUS_CANCELED) {
+            int canceledIndex = mEventStatusValues.indexOf(Events.STATUS_CANCELED);
+            mEventStatusValues.remove(canceledIndex);
+            labels.remove(canceledIndex);
+        }
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(mActivity,
                 R.layout.simple_spinner_item, labels);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);

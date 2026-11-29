@@ -157,6 +157,12 @@ public class ImportActivity extends Activity {
                 IcalendarUtils.uncleanseString(firstEvent.getProperty(VEvent.RRULE)));
 
         int status = IcalendarUtils.statusFromIcal(firstEvent.getProperty(VEvent.STATUS));
+        // The CalendarProvider shows no instances of canceled recurring events, so import
+        // those without a status instead of making them invisible
+        if (status == CalendarContract.Events.STATUS_CANCELED
+                && !TextUtils.isEmpty(firstEvent.getProperty(VEvent.RRULE))) {
+            status = -1;
+        }
         if (status != -1) {
             calIntent.putExtra(CalendarContract.Events.STATUS, status);
         }
