@@ -17,8 +17,8 @@
     <string name="when_label" msgid="894636567327261599">"Date"</string>
     <string name="today" msgid="8577375020252453006">Aujourd’hui</string>
     <string name="tomorrow" msgid="614434811813859237">"Demain"</string>
-    <string name="today_at_time_fmt" msgid="1981279213130049736">Aujourd’hui, <xliff:g id="TIME_INTERVAL">%s</xliff:g></string>
-    <string name="tomorrow_at_time_fmt" msgid="1330779112841767432">"Demain, <xliff:g id="TIME_INTERVAL">%s</xliff:g>"</string>
+    <string name="today_at_time_fmt" msgid="1981279213130049736">Aujourd’hui, <xliff:g id="time_interval">%s</xliff:g></string>
+    <string name="tomorrow_at_time_fmt" msgid="1330779112841767432">Demain, <xliff:g id="time_interval">%s</xliff:g></string>
     <string name="date_time_fmt" msgid="1642972650061946484"><xliff:g id="date">%1$s</xliff:g>, <xliff:g id="time_interval">%2$s</xliff:g></string>
     <string name="no_title_label" msgid="302177118061368042">"(Sans titre)"</string>
     <plurals name="Nminutes">
@@ -32,19 +32,19 @@
         <item quantity="other"><xliff:g id="count">%d</xliff:g> min</item>
     </plurals>
     <plurals name="Nhours">
-        <item quantity="one"><xliff:g id="count">%d</xliff:g> h</item>
-        <item quantity="many"><xliff:g id="count">%d</xliff:g> h</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> h</item>
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> heure</item>
+        <item quantity="many"><xliff:g id="count">%d</xliff:g> heures</item>
+        <item quantity="other"><xliff:g id="count">%d</xliff:g> heures</item>
     </plurals>
     <plurals name="Ndays">
-        <item quantity="one"><xliff:g id="count">%d</xliff:g> j</item>
-        <item quantity="many"><xliff:g id="count">%d</xliff:g> j</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> j</item>
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> jour</item>
+        <item quantity="many"><xliff:g id="count">%d</xliff:g> jours</item>
+        <item quantity="other"><xliff:g id="count">%d</xliff:g> jours</item>
     </plurals>
     <plurals name="weekN">
-        <item quantity="one">semaine <xliff:g id="count">%d</xliff:g></item>
-        <item quantity="many">semaine <xliff:g id="count">%d</xliff:g></item>
-        <item quantity="other">semaine <xliff:g id="count">%d</xliff:g></item>
+        <item quantity="one">Semaine <xliff:g id="count">%d</xliff:g></item>
+        <item quantity="many">Semaine <xliff:g id="count">%d</xliff:g></item>
+        <item quantity="other">Semaine <xliff:g id="count">%d</xliff:g></item>
     </plurals>
     <string name="calendar_refresh" msgid="6172731193680500025">"Actualiser"</string>
     <string name="show_day_view" msgid="5782512782605466016">"Afficher le jour"</string>
@@ -113,9 +113,9 @@
     <string name="quick_response_custom_msg" msgid="8792374208224108798">Réponse personnalisée…</string>
     <string name="event_info_organizer" msgid="9138683335394832629">"Organisateur :"</string>
     <string name="event_info_reminders_label" msgid="8913097552956388972">"Rappels"</string>
-    <string name="agenda_today" msgid="5965841338467422191">Aujourd’hui, <xliff:g id="DATE">%1$s</xliff:g></string>
-    <string name="agenda_yesterday" msgid="4170964206728599693">Hier, <xliff:g id="DATE">%1$s</xliff:g></string>
-    <string name="agenda_tomorrow" msgid="3893625470780723605">Demain, <xliff:g id="DATE">%1$s</xliff:g></string>
+    <string name="agenda_today" msgid="5965841338467422191">Aujourd’hui, <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="agenda_yesterday" msgid="4170964206728599693">Hier, <xliff:g id="date">%1$s</xliff:g></string>
+    <string name="agenda_tomorrow" msgid="3893625470780723605">Demain, <xliff:g id="date">%1$s</xliff:g></string>
     <string name="loading" msgid="3772533493214331230">"Chargement…"</string>
     <string name="show_older_events" msgid="5140647493681439926">Appuyez pour afficher les évènements avant le <xliff:g id="oldest_search_range">%1$s</xliff:g></string>
     <string name="show_newer_events" msgid="2604638815440163080">Appuyez pour afficher les évènements après le <xliff:g id="newest_search_range">%1$s</xliff:g></string>
@@ -123,12 +123,12 @@
     <string name="edit_event_label" msgid="7413222956349977161">Détails</string>
     <string name="edit_label" msgid="8934331258435656534">"Modifier"</string>
     <string name="delete_label" msgid="874742811918030739">"Supprimer"</string>
-    <string name="save_label" msgid="2133599104834432589">"OK"</string>
+    <string name="save_label" msgid="2133599104834432589">Valider</string>
     <string name="discard_label" msgid="2394623883289782541">Abandonner</string>
     <string name="dismiss_all_label" msgid="1834400025868091301">"Tout supprimer"</string>
     <string name="snooze_label" msgid="1515893621063224666">"Répéter"</string>
     <string name="does_not_repeat" msgid="1877681921029738999">Évènement ponctuel</string>
-    <string name="endByDate" msgid="7654221304929538201">; jusqu’à <xliff:g id="date">%s</xliff:g></string>
+    <string name="endByDate" msgid="7654221304929538201">; jusqu’au <xliff:g id="date">%s</xliff:g></string>
     <plurals name="endByCount">
         <item quantity="one">; une seule fois</item>
         <item quantity="many">; <xliff:g id="number">%d</xliff:g> fois</item>
@@ -195,7 +195,7 @@
     <string name="preferences_reminders_responded_label" msgid="1196570678238475838">"Ignorer les rappels"</string>
     <string name="preferences_reminders_responded_dialog" msgid="1873289128793828352">"Ignorer les rappels"</string>
     <string name="copy_db" msgid="437691290566699292">"Envoyer la base de données"</string>
-    <string name="directory_searching_fmt" msgid="1232037509095606687">"Recherche en cours dans <xliff:g id="DOMAIN">%s</xliff:g>…"</string>
+    <string name="directory_searching_fmt" msgid="1232037509095606687">Recherche en cours pour <xliff:g id="domain">%s</xliff:g>…</string>
     <string name="accessibility_remove_attendee" msgid="7082751172654698863">Supprimer le participant</string>
     <string name="accessibility_pick_start_date" msgid="3926641487042699037">"Date de début"</string>
     <string name="accessibility_pick_start_time" msgid="4913428100936555149">"Heure de début"</string>
@@ -247,7 +247,7 @@
     <string name="recurrence_month_pattern_by_day" msgid="4400107556121003459">"le même jour chaque mois"</string>
     <string name="recurrence_end_continously" msgid="6898950241634912991">"Toujours"</string>
     <string name="recurrence_end_date_label" msgid="4142791438636994952">Jusqu’à une date</string>
-    <string name="recurrence_end_date" msgid="3693751578164711701">Jusqu’au <xliff:g id="DATE">%s</xliff:g></string>
+    <string name="recurrence_end_date" msgid="3693751578164711701">Jusqu’au <xliff:g id="date">%s</xliff:g></string>
     <string name="recurrence_end_count_label" msgid="1233883668293087977">Pour une série d’évènements</string>
     <plurals name="recurrence_end_count">
         <item quantity="one">Pour <xliff:g id="event_count">%d</xliff:g> évènement</item>
@@ -289,7 +289,7 @@
     <string name="two_hours">2 heures</string>
     <string name="error_generating_ics">Problèmes rencontrés lors du partage de l’évènement</string>
     <string name="cal_share_intent_title">Envoyer l’évènement à :</string>
-    <string name="cal_export_event_title">Exporter sur la carte SD</string>
+    <string name="cal_export_event_title">Exporter l\'évènement</string>
     <string name="cal_export_succ_msg">Évènement exporté avec succès</string>
     <string name="cal_import_menu_title">Importer évènement</string>
     <string name="cal_nothing_to_import">Rien à importer</string>
@@ -355,9 +355,9 @@
     <string name="preferences_pure_black_night_mode">Mode pure nuit noire</string>
     <string name="no_reminder_label">Aucun</string>
     <plurals name="Nweeks">
-        <item quantity="one"><xliff:g id="count">%d</xliff:g> sem.</item>
-        <item quantity="many"><xliff:g id="count">%d</xliff:g> sem.</item>
-        <item quantity="other"><xliff:g id="count">%d</xliff:g> sem.</item>
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> semaine</item>
+        <item quantity="many"><xliff:g id="count">%d</xliff:g> semaines</item>
+        <item quantity="other"><xliff:g id="count">%d</xliff:g> semaines</item>
     </plurals>
     <string name="foreground_notification_title">Enregistrement des nouveaux rappels…</string>
     <string name="after_start_of_event">après démarrage évènement</string>
@@ -379,13 +379,13 @@
     <string name="searchview_description_clear" msgid="1603860069305867810">"Effacer la requête"</string>
     <string name="no_results_found" msgid="5475293015394772651">Aucun résultat trouvé</string>
     <string name="palestine_display_name" msgid="3485026339977302148">"Palestine"</string>
-    <string name="more_string" msgid="643992135011109762">"+ <xliff:g id="COUNT">%1$d</xliff:g>"</string>
+    <string name="more_string" msgid="643992135011109762">+<xliff:g id="count">%1$d</xliff:g></string>
     <string name="copy_email" msgid="1084563757174121331">"Copier l\'adresse e-mail"</string>
     <string name="copy_number" msgid="8860802152973030914">"Copier le numéro de téléphone"</string>
     <string name="action_label" msgid="7172664623795021857">"Entrée"</string>
     <string name="accessbility_suggestion_dropdown_opened" msgid="9015267358421989409">"Suggestions de contacts ouvertes"</string>
     <string name="accessbility_suggestion_dropdown_closed" msgid="91481373431329121">Aucune suggestion disponible</string>
-    <string name="dropdown_delete_button_desc" msgid="4359394656487762022">"Retirer <xliff:g id="CONTACT">%s</xliff:g> des destinataires"</string>
+    <string name="dropdown_delete_button_desc" msgid="4359394656487762022">Retirer <xliff:g id="contact">%s</xliff:g> des destinataires</string>
     <string name="chips_action_copy" msgid="6984158516334578792">"Copier"</string>
     <string name="chips_action_cancel" msgid="2582257014578396781">"Annuler"</string>
     <string name="chips_permission_text" msgid="5601284803674008863">"Autoriser les suggestions de contacts"</string>
@@ -395,14 +395,14 @@
     <string name="cal_export_calendar_title">Exporter l\'agenda</string>
     <string name="cal_export_calendar_summary">Exporte tous les évènements de l\'agenda dans un fichier .ics</string>
     <string name="cal_export_select_calendar_title">Choisir l\'agenda à exporter</string>
-    <string name="cal_export_error">Éched de l\'export de l\'évènement</string>
+    <string name="cal_export_error">Échec de l\'export de l\'évènement</string>
     <string name="cal_export_success">Évènement exporté avec succès</string>
     <string name="month_widget_label">Visualisation du mois dans le calendrier</string>
-    <string name="week_widget_label">Affiche le mois en cours avec les indicateurs d’événement</string>
+    <string name="week_widget_label">Affichage du calendrier par semaine</string>
     <string name="week_widget_description">Affiche la semaine en cours avec les heures et les détails des événements</string>
     <string name="widget_no_title">(Aucun titre)</string>
     <string name="widget_event_overflow">+%d supplémentaires</string>
-    <string name="month_widget_description">Affiche le mois en cours avec les indicateurs d’événement</string>
+    <string name="month_widget_description">Affiche le mois en cours avec les indicateurs d’évènements</string>
     <string name="widget_configure_title">Widgets de calendrier</string>
     <string name="widget_configure_description">Sélectionnez les calendriers dont les événements doivent s\'afficher dans ce widget :</string>
     <string name="widget_configure_save">Enregistrer</string>
