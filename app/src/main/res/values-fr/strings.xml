@@ -402,7 +402,7 @@
     <string name="week_widget_description">Affiche la semaine en cours avec les heures et les détails des événements</string>
     <string name="widget_no_title">(Aucun titre)</string>
     <string name="widget_event_overflow">+%d supplémentaires</string>
-    <string name="month_widget_description">Affiche le mois en cours avec les indicateurs d\'événements</string>
+    <string name="month_widget_description">Affiche le mois en cours avec les indicateurs d’événement</string>
     <string name="widget_configure_title">Widgets de calendrier</string>
     <string name="widget_configure_description">Sélectionnez les calendriers dont les événements doivent s\'afficher dans ce widget :</string>
     <string name="widget_configure_save">Enregistrer</string>
