@@ -604,9 +604,13 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         mReminderChangeListener = new OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                Integer prevValue = (Integer) parent.getTag();
-                if (prevValue == null || prevValue != position) {
-                    parent.setTag(position);
+                if (parent != null) {
+                    Integer prevValue = (Integer) parent.getTag();
+                    if (prevValue == null || prevValue != position) {
+                        parent.setTag(position);
+                        mUserModifiedReminders = true;
+                    }
+                } else {
                     mUserModifiedReminders = true;
                 }
             }
