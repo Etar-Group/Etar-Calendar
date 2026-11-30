@@ -1,0 +1,4 @@
+- Correction du problème lié à l'appui sur l'événement depuis le widget pour l'afficher
+- Prévention du plantage de la boîte de dialogue lors de la destruction de l'activité
+- Annulation de la modification "6430-t-Clear_notification_after_event_ends"
+- Corrections de bugs

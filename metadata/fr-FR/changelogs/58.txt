@@ -1,0 +1,8 @@
+- Ajout de widgets d'affichage mensuel et hebdomadaire
+- Ajout d'icônes d'affichage dans la barre d'outils pour un accès rapide aux vues « Mois », « Semaine » et « Jour »
+- Empêche l'envoi d'invitations lors de l'importation d'événements ICS
+- Ajout de la sélection du calendrier par widget
+- Ajout de l'exportation du calendrier au format ICS
+- Conservation des adresses des invités lors de la duplication d'un événement
+- Ajout d'un sélecteur de rappel personnalisé
+- Corrections de bugs

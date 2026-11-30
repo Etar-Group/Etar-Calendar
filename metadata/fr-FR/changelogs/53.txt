@@ -1,0 +1,6 @@
+- Correction des notifications en double concernant les anniversaires des contacts
+- Correction de la compatibilité CalDAV pour les événements récurrents
+- Utilisation de WorkManager pour une meilleure gestion des notifications
+- Modification de la couleur sombre pour un meilleur contraste
+- Correction du message "Les couleurs du thème noir ne sont pas chargées"
+- Corrections de bugs
