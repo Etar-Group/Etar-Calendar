@@ -389,7 +389,7 @@
     <string name="chips_action_copy" msgid="6984158516334578792">"Copier"</string>
     <string name="chips_action_cancel" msgid="2582257014578396781">"Annuler"</string>
     <string name="chips_permission_text" msgid="5601284803674008863">"Autoriser les suggestions de contacts"</string>
-    <string name="week_start_locale_default">Par défaut (selon la langue choisie)</string>
+    <string name="week_start_locale_default">Langue par défaut</string>
     <string name="preferences_staggered_display_title">Affichage embôité</string>
     <string name="preferences_staggered_display_summary">Affiche les évènements qui se chevauchent en les emboîtant les uns dans les autres</string>
     <string name="cal_export_calendar_title">Exporter l\'agenda</string>
@@ -402,4 +402,20 @@
     <string name="week_widget_description">Affiche la semaine en cours avec les heures et les détails des événements</string>
     <string name="widget_no_title">(Aucun titre)</string>
     <string name="widget_event_overflow">+%d supplémentaires</string>
+    <string name="month_widget_description">Affiche le mois en cours avec les indicateurs d\'événements</string>
+    <string name="widget_configure_title">Widgets de calendrier</string>
+    <string name="widget_configure_description">Sélectionnez les calendriers dont les événements doivent s\'afficher dans ce widget :</string>
+    <string name="widget_configure_save">Enregistrer</string>
+    <string name="custom_reminder_label">Personnalisé…</string>
+    <string name="custom_reminder_title">Définir l\'heure du rappel</string>
+    <string name="reminder_unit_minutes">Minutes</string>
+    <string name="reminder_unit_hours">Heures</string>
+    <string name="reminder_unit_days">Jours</string>
+    <string name="reminder_unit_weeks">Semaines</string>
+    <string name="reminder_notification">Notification</string>
+    <string name="reminder_email">E-mail</string>
+    <string name="reminder_alarm">Alarme</string>
+    <string name="reminder_before">%1$s avant</string>
+    <string name="reminder_after">%1$s après</string>
+    <string name="reminder_email_suffix">par e-mail</string>
 </resources>
