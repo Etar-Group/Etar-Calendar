@@ -1,0 +1,3 @@
+- Retour à la version précédente : chargement des événements lors du défilement dans la vue mensuelle
+- Retour à la version précédente : ajout d'événements superposés
+- Corrections de bugs

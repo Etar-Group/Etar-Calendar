@@ -1,0 +1,4 @@
+- Utilisation de SAF pour éviter les autorisations de stockage externe
+- Empêcher Etar de remplacer les paramètres de synchronisation du calendrier externe
+- Ajout du channel_ID manquant
+- Corrections de bugs

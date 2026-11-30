@@ -1,1 +1,1 @@
-- Correction d'un crash concernant les évènements récurrents
+- Correction d'un crash concernant les évènements récurrents

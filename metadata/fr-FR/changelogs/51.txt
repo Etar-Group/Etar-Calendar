@@ -1,0 +1,4 @@
+- Amélioration de la présentation et de la lisibilité de la sélection des invités
+- Correction du sélecteur de dates d'événements : lorsque l'on sélectionne la date de fin, la date de début n'était plus présélectionnée
+- Suppression de la préférence "PrimaryColor"
+- Corrections de bugs
