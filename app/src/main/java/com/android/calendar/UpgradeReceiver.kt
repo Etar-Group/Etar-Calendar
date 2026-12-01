@@ -14,16 +14,14 @@
  * limitations under the License.
  */
 
-package com.android.calendar;
+package com.android.calendar
 
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
 
-public class UpgradeReceiver extends BroadcastReceiver {
-    @Override
-    public void onReceive(final Context context, final Intent intent) {
-        Utils.trySyncAndDisableUpgradeReceiver(context);
+class UpgradeReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        Utils.trySyncAndDisableUpgradeReceiver(context)
     }
-
 }
