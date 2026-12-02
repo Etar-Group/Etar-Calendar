@@ -550,45 +550,47 @@ public class EditEventHelper {
                 }
             } else {
                 // User is NOT the organizer.
-                if (!TextUtils.isEmpty(model.mOrganizer) && Utils.isValidEmail(model.mOrganizer)
-                        && !model.mOrganizer.equalsIgnoreCase(ownerEmail)) {
-                    values.clear();
-                    values.put(Attendees.ATTENDEE_EMAIL, model.mOrganizer);
-                    values.put(Attendees.ATTENDEE_NAME, !TextUtils.isEmpty(model.mOrganizerDisplayName) ? model.mOrganizerDisplayName : model.mOrganizer);
-                    values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ORGANIZER);
-                    values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
-                    values.put(Attendees.ATTENDEE_STATUS, Attendees.ATTENDEE_STATUS_ACCEPTED);
+                if (model.mAttendeesList.size() != 0) {
+                    if (!TextUtils.isEmpty(model.mOrganizer) && Utils.isValidEmail(model.mOrganizer)
+                            && !model.mOrganizer.equalsIgnoreCase(ownerEmail)) {
+                        values.clear();
+                        values.put(Attendees.ATTENDEE_EMAIL, model.mOrganizer);
+                        values.put(Attendees.ATTENDEE_NAME, !TextUtils.isEmpty(model.mOrganizerDisplayName) ? model.mOrganizerDisplayName : model.mOrganizer);
+                        values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ORGANIZER);
+                        values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
+                        values.put(Attendees.ATTENDEE_STATUS, Attendees.ATTENDEE_STATUS_ACCEPTED);
 
-                    if (newEvent) {
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
-                        b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
-                    } else {
-                        values.put(Attendees.EVENT_ID, model.mId);
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
+                        if (newEvent) {
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                            b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
+                        } else {
+                            values.put(Attendees.EVENT_ID, model.mId);
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                        }
+                        ops.add(b.build());
                     }
-                    ops.add(b.build());
-                }
 
-                if (Utils.isValidEmail(ownerEmail)) {
-                    values.clear();
-                    values.put(Attendees.ATTENDEE_EMAIL, ownerEmail);
-                    values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ATTENDEE);
-                    values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
-                    int status = model.mSelfAttendeeStatus != -1 ? model.mSelfAttendeeStatus : Attendees.ATTENDEE_STATUS_ACCEPTED;
-                    values.put(Attendees.ATTENDEE_STATUS, status);
+                    if (Utils.isValidEmail(ownerEmail)) {
+                        values.clear();
+                        values.put(Attendees.ATTENDEE_EMAIL, ownerEmail);
+                        values.put(Attendees.ATTENDEE_RELATIONSHIP, Attendees.RELATIONSHIP_ATTENDEE);
+                        values.put(Attendees.ATTENDEE_TYPE, Attendees.TYPE_REQUIRED);
+                        int status = model.mSelfAttendeeStatus != -1 ? model.mSelfAttendeeStatus : Attendees.ATTENDEE_STATUS_ACCEPTED;
+                        values.put(Attendees.ATTENDEE_STATUS, status);
 
-                    if (newEvent) {
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
-                        b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
-                    } else {
-                        values.put(Attendees.EVENT_ID, model.mId);
-                        b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
-                                .withValues(values);
+                        if (newEvent) {
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                            b.withValueBackReference(Attendees.EVENT_ID, eventIdIndex);
+                        } else {
+                            values.put(Attendees.EVENT_ID, model.mId);
+                            b = ContentProviderOperation.newInsert(Attendees.CONTENT_URI)
+                                    .withValues(values);
+                        }
+                        ops.add(b.build());
                     }
-                    ops.add(b.build());
                 }
             }
         } else if (hasAttendeeData &&
