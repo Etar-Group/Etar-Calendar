@@ -604,9 +604,13 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         mReminderChangeListener = new OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                Integer prevValue = (Integer) parent.getTag();
-                if (prevValue == null || prevValue != position) {
-                    parent.setTag(position);
+                if (parent != null) {
+                    Integer prevValue = (Integer) parent.getTag();
+                    if (prevValue == null || prevValue != position) {
+                        parent.setTag(position);
+                        mUserModifiedReminders = true;
+                    }
+                } else {
                     mUserModifiedReminders = true;
                 }
             }
@@ -1325,7 +1329,6 @@ public class EventInfoFragment extends DialogFragment implements OnCheckedChange
         intent.putExtra(CalendarContract.Events.TITLE, mEventCursor.getString(EVENT_INDEX_TITLE));
         intent.putExtra(CalendarContract.Events.DESCRIPTION, mEventCursor.getString(EVENT_INDEX_DESCRIPTION));
         intent.putExtra(CalendarContract.Events.EVENT_LOCATION, mEventCursor.getString(EVENT_INDEX_EVENT_LOCATION));
-        intent.putExtra(CalendarContract.Events.ORGANIZER, mEventCursor.getString(EVENT_INDEX_ORGANIZER));
         intent.putExtra(CalendarContract.Events.RRULE, mEventCursor.getString(EVENT_INDEX_RRULE));
         intent.putExtra(CalendarContract.Events.ACCESS_LEVEL, mEventCursor.getInt(EVENT_INDEX_ACCESS_LEVEL));
         intent.putExtra(CalendarContract.Events.AVAILABILITY, mEventCursor.getInt(EVENT_INDEX_AVAILABILITY));
