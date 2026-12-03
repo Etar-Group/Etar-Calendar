@@ -106,6 +106,17 @@
         android:textColor="@color/event_info_headline_transparent_color"
         android:textSize="14sp" />
 
+    <!-- STATUS - only shown for tentative and canceled events -->
+    <TextView
+        android:id="@+id/event_status"
+        style="?android:attr/textAppearanceLarge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="-3dip"
+        android:textColor="@color/event_info_headline_transparent_color"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <!-- WHERE -->
 
     <TextView

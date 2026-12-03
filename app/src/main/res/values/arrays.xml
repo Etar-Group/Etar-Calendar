@@ -173,6 +173,22 @@
         <item>@string/visibility_public</item>
     </string-array>
 
+    <string-array name="event_status" translatable="false">
+        <item>@string/event_status_none</item>
+        <item>@string/event_status_confirmed</item>
+        <item>@string/event_status_tentative</item>
+        <item>@string/event_status_canceled</item>
+    </string-array>
+
+    <!-- Maps event_status to CalendarContract.Events.STATUS_* constants
+         (-1 = CalendarEventModel.EVENT_STATUS_NONE). -->
+    <integer-array name="event_status_values" translatable="false">
+        <item>-1</item> <!-- No status -->
+        <item>1</item>  <!-- Confirmed -->
+        <item>0</item>  <!-- Tentative -->
+        <item>2</item>  <!-- Canceled -->
+    </integer-array>
+
     <!-- Invitation responses -->
     <string-array name="response_labels1">
         <item>No response</item>

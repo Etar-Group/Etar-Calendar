@@ -372,7 +372,7 @@ public class Event implements Cloneable {
 
         e.hasAlarm = cEvents.getInt(PROJECTION_HAS_ALARM_INDEX) != 0;
 
-        e.status = cEvents.getInt(PROJECTION_STATUS_INDEX);
+        e.status = Utils.getEventStatus(cEvents, PROJECTION_STATUS_INDEX);
 
         // Check if this is a repeating event
         String rrule = cEvents.getString(PROJECTION_RRULE_INDEX);

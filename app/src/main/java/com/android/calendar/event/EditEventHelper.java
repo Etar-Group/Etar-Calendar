@@ -53,6 +53,7 @@ import com.android.calendar.calendarcommon2.Time;
 import com.android.calendar.common.Rfc822Validator;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
@@ -346,6 +347,13 @@ public class EditEventHelper {
 
         ContentValues values = getContentValuesFromModel(model);
 
+        if (originalModel != null && model.mEventStatus != originalModel.mEventStatus
+                && model.mEventStatus == Events.STATUS_CANCELED && !model.canBeCanceled()) {
+            // A canceled recurring event or exception would disappear, keep the old status
+            model.mEventStatus = originalModel.mEventStatus;
+            values = getContentValuesFromModel(model);
+        }
+
         if (model.mUri != null && originalModel == null) {
             Log.e(TAG, "Existing event but no originalModel provided. Aborting save.");
             return false;
@@ -363,7 +371,6 @@ public class EditEventHelper {
         if (uri == null) {
             // Add hasAttendeeData for a new event
             values.put(Events.HAS_ATTENDEE_DATA, 1);
-            values.put(Events.STATUS, Events.STATUS_CONFIRMED);
             eventIdIndex = ops.size();
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(
                     Events.CONTENT_URI).withValues(values);
@@ -387,12 +394,28 @@ public class EditEventHelper {
             forceSaveReminders = true;
         } else if (TextUtils.isEmpty(model.mRrule) && TextUtils.isEmpty(originalModel.mRrule)) {
             // Simple update to a non-recurring event
+            ContentValues timeValues = getTimeValues(values);
             checkTimeDependentFields(originalModel, model, values, modifyWhich);
+            boolean statusChanged = model.mEventStatus != originalModel.mEventStatus;
+            if (!statusChanged) {
+                values.remove(Events.STATUS);
+            }
             ops.add(ContentProviderOperation.newUpdate(uri).withValues(values).build());
+            if (statusChanged && (model.mEventStatus == Events.STATUS_CANCELED
+                    || originalModel.mEventStatus == Events.STATUS_CANCELED)) {
+                // The CalendarProvider deletes all instances of an event that is updated to
+                // STATUS_CANCELED and only recreates them when time fields are updated. Set the
+                // times again in a separate update, so that the event stays visible (drawn as
+                // canceled), or reappears when it is no longer canceled.
+                ops.add(ContentProviderOperation.newUpdate(uri).withValues(timeValues).build());
+            }
 
         } else if (TextUtils.isEmpty(originalModel.mRrule)) {
             // This event was changed from a non-repeating event to a
             // repeating event.
+            if (model.mEventStatus == originalModel.mEventStatus) {
+                values.remove(Events.STATUS);
+            }
             ops.add(ContentProviderOperation.newUpdate(uri).withValues(values).build());
 
         } else if (modifyWhich == MODIFY_SELECTED) {
@@ -403,7 +426,6 @@ public class EditEventHelper {
             values.put(Events.ORIGINAL_INSTANCE_TIME, begin);
             boolean allDay = originalModel.mAllDay;
             values.put(Events.ORIGINAL_ALL_DAY, allDay ? 1 : 0);
-            values.put(Events.STATUS, originalModel.mEventStatus);
 
             eventIdIndex = ops.size();
             ContentProviderOperation.Builder b = ContentProviderOperation.newInsert(
@@ -426,12 +448,14 @@ public class EditEventHelper {
                     updatePastEvents(ops, originalModel, model.mOriginalStart);
                 }
                 eventIdIndex = ops.size();
-                values.put(Events.STATUS, originalModel.mEventStatus);
                 ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(values)
                         .build());
             } else {
                 if (isFirstEventInSeries(model, originalModel)) {
                     checkTimeDependentFields(originalModel, model, values, modifyWhich);
+                    if (model.mEventStatus == originalModel.mEventStatus) {
+                        values.remove(Events.STATUS);
+                    }
                     ContentProviderOperation.Builder b = ContentProviderOperation.newUpdate(uri)
                             .withValues(values);
                     ops.add(b.build());
@@ -449,7 +473,6 @@ public class EditEventHelper {
 
                     // Create a new event with the user-modified fields
                     eventIdIndex = ops.size();
-                    values.put(Events.STATUS, originalModel.mEventStatus);
                     ops.add(ContentProviderOperation.newInsert(Events.CONTENT_URI).withValues(
                             values).build());
                 }
@@ -471,6 +494,9 @@ public class EditEventHelper {
                 forceSaveReminders = true;
             } else {
                 checkTimeDependentFields(originalModel, model, values, modifyWhich);
+                if (model.mEventStatus == originalModel.mEventStatus) {
+                    values.remove(Events.STATUS);
+                }
                 ops.add(ContentProviderOperation.newUpdate(uri).withValues(values).build());
             }
         }
@@ -829,6 +855,21 @@ public class EditEventHelper {
     // TODO think about how useful this is. Probably check if our event has
     // changed early on and either update all or nothing. Should still do the if
     // MODIFY_ALL bit.
+    /**
+     * Returns a copy of the time-dependent fields in the given values.
+     */
+    private static ContentValues getTimeValues(ContentValues values) {
+        ContentValues timeValues = new ContentValues(values);
+        List<String> timeKeys = Arrays.asList(Events.DTSTART, Events.DTEND, Events.DURATION,
+                Events.ALL_DAY, Events.RRULE, Events.EVENT_TIMEZONE);
+        for (String key : values.keySet()) {
+            if (!timeKeys.contains(key)) {
+                timeValues.remove(key);
+            }
+        }
+        return timeValues;
+    }
+
     void checkTimeDependentFields(CalendarEventModel originalModel, CalendarEventModel model,
             ContentValues values, int modifyWhich) {
         long oldBegin = model.mOriginalStart;
@@ -1289,7 +1330,8 @@ public class EditEventHelper {
         model.setEventColor(Utils.getDisplayColorFromColor(context, rawEventColor));
 
         model.mAccessLevel = accessLevel;
-        model.mEventStatus = cursor.getInt(EVENT_INDEX_EVENT_STATUS);
+        model.mEventStatus = cursor.isNull(EVENT_INDEX_EVENT_STATUS)
+                ? CalendarEventModel.EVENT_STATUS_NONE : cursor.getInt(EVENT_INDEX_EVENT_STATUS);
 
         boolean hasRRule = !TextUtils.isEmpty(rRule);
 
@@ -1481,7 +1523,11 @@ public class EditEventHelper {
 
         int accessLevel = model.mAccessLevel;
         values.put(Events.ACCESS_LEVEL, accessLevel);
-        values.put(Events.STATUS, model.mEventStatus);
+        // "No status" is not written at all: new events then get a NULL status, existing events
+        // keep theirs. Explicitly writing NULL would crash the CalendarProvider on updates.
+        if (model.mEventStatus != CalendarEventModel.EVENT_STATUS_NONE) {
+            values.put(Events.STATUS, model.mEventStatus);
+        }
         if (model.isEventColorInitialized()) {
             if (model.getEventColor() == model.getCalendarColor()) {
                 values.put(Events.EVENT_COLOR_KEY, NO_EVENT_COLOR);

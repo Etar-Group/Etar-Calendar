@@ -88,6 +88,7 @@ class CalendarAppWidgetModel {
             final int color = cursor.getInt(CalendarAppWidgetService.INDEX_COLOR);
             final int selfStatus = cursor
                     .getInt(CalendarAppWidgetService.INDEX_SELF_ATTENDEE_STATUS);
+            final int status = Utils.getEventStatus(cursor, CalendarAppWidgetService.INDEX_STATUS);
 
             // Adjust all-day times into local timezone
             if (allDay) {
@@ -109,7 +110,7 @@ class CalendarAppWidgetModel {
 
             int i = mEventInfos.size();
             mEventInfos.add(populateEventInfo(eventId, allDay, start, end, startDay, endDay, title,
-                    location, color, selfStatus));
+                    location, color, selfStatus, status));
             // populate the day buckets that this event falls into
             int from = Math.max(startDay, mTodayJulianDay);
             int to = Math.min(endDay, mMaxJulianDay);
@@ -150,7 +151,7 @@ class CalendarAppWidgetModel {
     }
 
     private EventInfo populateEventInfo(long eventId, boolean allDay, long start, long end,
-                                        int startDay, int endDay, String title, String location, int color, int selfStatus) {
+                                        int startDay, int endDay, String title, String location, int color, int selfStatus, int status) {
         EventInfo eventInfo = new EventInfo();
 
         // Compute a human-readable string for the start time of the event
@@ -183,6 +184,7 @@ class CalendarAppWidgetModel {
         eventInfo.visibWhen = visibWhen;
         eventInfo.color = color;
         eventInfo.selfAttendeeStatus = selfStatus;
+        eventInfo.status = status;
 
         // What
         if (TextUtils.isEmpty(title)) {
