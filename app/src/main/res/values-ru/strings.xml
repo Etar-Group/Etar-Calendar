@@ -428,4 +428,9 @@
     <string name="reminder_before">За %1$s</string>
     <string name="reminder_after">После %1$s</string>
     <string name="reminder_email_suffix">эл. почта</string>
+    <string name="event_status_label">Статус</string>
+    <string name="event_status_none">Без статуса</string>
+    <string name="event_status_confirmed">Подтверждено</string>
+    <string name="event_status_canceled">Отменено</string>
+    <string name="event_status_tentative">Предположительно</string>
 </resources>
