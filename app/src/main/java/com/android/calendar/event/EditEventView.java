@@ -1536,13 +1536,19 @@ public class EditEventView implements View.OnClickListener, DialogInterface.OnCa
             return;
         }
 
+        // an event color equal to the old calendar's color is not a custom color
+        boolean usesCalendarColor = mModel.isEventColorInitialized()
+                && mModel.isCalendarColorInitialized()
+                && mModel.getEventColor() == mModel.getCalendarColor();
+
         mModel.mCalendarId = c.getLong(EditEventHelper.CALENDARS_INDEX_ID);
         EditEventHelper.setModelFromCalendarCursor(mModel, c, mActivity);
         // ensure model is up to date so that reminders don't get lost on calendar change
         fillModelFromUI();
 
         // try to find the event color in the new calendar, remove it otherwise
-        if (mModel.isEventColorInitialized() && mModel.getCalendarEventColors() != null) {
+        if (!usesCalendarColor && mModel.isEventColorInitialized()
+                && mModel.getCalendarEventColors() != null) {
             Arrays.stream(mModel.getCalendarEventColors())
                     .filter(color -> color == mModel.getEventColor())
                     .findFirst()
