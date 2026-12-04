@@ -399,4 +399,9 @@
     <string name="reminder_before">%1$s vorher</string>
     <string name="reminder_after">%1$s danach</string>
     <string name="reminder_email_suffix">als E-Mail</string>
+    <string name="event_status_canceled">Abgebrochen</string>
+    <string name="event_status_label">Status</string>
+    <string name="event_status_none">Kein Status</string>
+    <string name="event_status_confirmed">Bestätigt</string>
+    <string name="event_status_tentative">Vorläufig</string>
 </resources>
