@@ -375,4 +375,13 @@
     <string name="discard_event_changes">Elveti a változtatásokat?</string>
     <string name="discard">Elvetés</string>
     <string name="cancel">Mégse</string>
+    <string name="preferences_view_switch_buttons">Gombok megtekintése az eszköztárban</string>
+    <string name="preferences_view_switch_buttons_summary">Váltás a napi, heti és havi nézetek között egy koppintással (a hónapok rövidítve vannak a címben)</string>
+    <string name="event_status_label">Állapot</string>
+    <string name="event_status_none">Nincs állapot</string>
+    <string name="event_status_confirmed">Elfogadva</string>
+    <string name="event_status_tentative">Feltételes</string>
+    <string name="event_status_canceled">Lemondva</string>
+    <string name="cal_export_calendar_title">Naptár exportálása</string>
+    <string name="cal_export_calendar_summary">Összes esemény exportálása egy naptárból egy .ics fájlba</string>
 </resources>
