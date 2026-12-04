@@ -1534,6 +1534,9 @@ public class EditEventHelper {
             } else {
                 values.put(Events.EVENT_COLOR_KEY, model.getEventColorKey());
             }
+        } else if (model.mId != -1) {
+            // The color was dropped (e.g. calendar changed): clear a previously stored event color
+            values.put(Events.EVENT_COLOR_KEY, NO_EVENT_COLOR);
         }
         return values;
     }
