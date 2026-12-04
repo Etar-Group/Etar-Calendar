@@ -381,6 +381,11 @@
     <string name="reminder_notification">通知</string>
     <string name="reminder_email">电子邮件</string>
     <string name="reminder_alarm">闹钟</string>
-    <string name="reminder_before">在下列时间前用 %1$s 提醒</string>
-    <string name="reminder_after">在下列时间后用 %1$s 提醒</string>
+    <string name="reminder_before">在所选时间前用 %1$s 提醒</string>
+    <string name="reminder_after">在所选时间后用 %1$s 提醒</string>
+    <string name="event_status_label">状态</string>
+    <string name="event_status_none">无状态</string>
+    <string name="event_status_confirmed">已确认</string>
+    <string name="event_status_tentative">临时</string>
+    <string name="event_status_canceled">已取消</string>
 </resources>
