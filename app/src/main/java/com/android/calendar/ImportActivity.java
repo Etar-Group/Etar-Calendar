@@ -27,7 +27,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.LinkedList;
+import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 
 import ws.xsoh.etar.R;
@@ -47,36 +50,38 @@ public class ImportActivity extends Activity {
 
     private long getLocalTimeFromString(String iCalDate, String iCalDateParam) {
         // see https://tools.ietf.org/html/rfc5545#section-3.3.5
-
-        // FORM #2: DATE WITH UTC TIME, e.g. 19980119T070000Z
-        if (iCalDate.endsWith("Z")) {
-            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'");
-            format.setTimeZone(TimeZone.getTimeZone("UTC"));
-
-            try {
-                format.parse(iCalDate);
-                format.setTimeZone(TimeZone.getDefault());
-                return format.getCalendar().getTimeInMillis();
-            } catch (ParseException e) { }
+        if (iCalDate == null || iCalDate.isEmpty()) {
+            return System.currentTimeMillis();
         }
 
-        // FORM #3: DATE WITH LOCAL TIME AND TIME ZONE REFERENCE, e.g. TZID=America/New_York:19980119T020000
-        else if (iCalDateParam != null && iCalDateParam.startsWith("TZID=")) {
-            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd'T'HHmmss");
-            String timeZone = iCalDateParam.substring(5).replace("\"", "");
-            // This is a pretty hacky workaround to prevent exact parsing of VTimezones.
-            // It assumes the TZID to be refered to with one of the names recognizable by Java.
-            // (which are quite a lot, see e.g. http://tutorials.jenkov.com/java-date-time/java-util-timezone.html)
+        Map<String, String> params = IcalendarUtils.parseParameters(iCalDateParam);
+        boolean isDate = !iCalDate.contains("T") || "DATE".equalsIgnoreCase(params.get("VALUE"));
+
+        if (isDate) {
+            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd", Locale.US);
+            format.setTimeZone(TimeZone.getDefault());
+            try {
+                Date parsed = format.parse(iCalDate);
+                if (parsed != null) return parsed.getTime();
+            } catch (ParseException e) { }
+        } else if (iCalDate.endsWith("Z")) {
+            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd'T'HHmmss'Z'", Locale.US);
+            format.setTimeZone(TimeZone.getTimeZone("UTC"));
+            try {
+                Date parsed = format.parse(iCalDate);
+                if (parsed != null) return parsed.getTime();
+            } catch (ParseException e) { }
+        } else if (params.containsKey("TZID")) {
+            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.US);
+            String timeZone = params.get("TZID");
             if (Arrays.asList(TimeZone.getAvailableIDs()).contains(timeZone)) {
                 format.setTimeZone(TimeZone.getTimeZone(timeZone));
-            }
-            else {
+            } else {
                 String convertedTimeZoneId = android.icu.util.TimeZone
                         .getIDForWindowsID(timeZone, "001");
                 if (convertedTimeZoneId != null && !convertedTimeZoneId.isEmpty()) {
                     format.setTimeZone(TimeZone.getTimeZone(convertedTimeZoneId));
-                }
-                else {
+                } else {
                     format.setTimeZone(TimeZone.getDefault());
                     Toast.makeText(
                             this,
@@ -85,33 +90,16 @@ public class ImportActivity extends Activity {
                 }
             }
             try {
-                format.parse(iCalDate);
-                return format.getCalendar().getTimeInMillis();
-            } catch (ParseException e) {  }
-        }
-
-        // ONLY DATE, e.g. 20190415
-        else if (iCalDateParam != null && iCalDateParam.equals("VALUE=DATE")) {
-            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+                Date parsed = format.parse(iCalDate);
+                if (parsed != null) return parsed.getTime();
+            } catch (ParseException e) { }
+        } else {
+            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd'T'HHmmss", Locale.US);
             format.setTimeZone(TimeZone.getDefault());
-
             try {
-                format.parse(iCalDate);
-                return format.getCalendar().getTimeInMillis();
-            } catch (ParseException e) {
-            }
-        }
-
-        // FORM #1: DATE WITH LOCAL TIME, e.g. 19980118T230000
-        else {
-            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd'T'HHmmss");
-            format.setTimeZone(TimeZone.getDefault());
-
-            try {
-                format.parse(iCalDate);
-                return format.getCalendar().getTimeInMillis();
-            } catch (ParseException e) {
-            }
+                Date parsed = format.parse(iCalDate);
+                if (parsed != null) return parsed.getTime();
+            } catch (ParseException e) { }
         }
 
         Toast.makeText(this, getString(R.string.cal_import_error_date_msg, iCalDate), Toast.LENGTH_SHORT).show();
@@ -194,8 +182,9 @@ public class ImportActivity extends Activity {
             dtEndParam = dtStartParam;
         }
 
-        boolean isAllDay = getLocalTimeFromString(dtEnd, dtEndParam)
-                - getLocalTimeFromString(dtStart, dtStartParam) == 86400000;
+        boolean isAllDay = (dtStart != null && !dtStart.contains("T"))
+                || (dtStartParam != null && dtStartParam.toUpperCase(Locale.US).contains("VALUE=DATE"))
+                || (getLocalTimeFromString(dtEnd, dtEndParam) - getLocalTimeFromString(dtStart, dtStartParam)) % 86400000 == 0;
 
 
         if (isTimeStartOfDay(dtStart, dtStartParam)) {

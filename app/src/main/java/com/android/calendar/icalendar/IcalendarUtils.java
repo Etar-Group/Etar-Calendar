@@ -37,6 +37,9 @@ import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.TimeZone;
 
 /**
@@ -45,6 +48,23 @@ import java.util.TimeZone;
 public class IcalendarUtils {
 
     private static final String INVITE_FILE_NAME = "invite";
+
+    public static Map<String, String> parseParameters(String paramStr) {
+        Map<String, String> params = new HashMap<>();
+        if (paramStr == null || paramStr.isEmpty()) {
+            return params;
+        }
+        String[] parts = paramStr.split(";");
+        for (String part : parts) {
+            int eq = part.indexOf('=');
+            if (eq != -1) {
+                String key = part.substring(0, eq).trim().toUpperCase(Locale.US);
+                String val = part.substring(eq + 1).trim().replace("\"", "");
+                params.put(key, val);
+            }
+        }
+        return params;
+    }
 
     public static String uncleanseString(CharSequence sequence) {
         if (sequence == null) return null;
