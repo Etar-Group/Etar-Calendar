@@ -243,8 +243,8 @@ public class VEvent {
         parse.append(currentLine);
         while (iter.hasNext()) {
             String line = iter.next();
-            if (line.startsWith(" ")) {
-                parse.append(line.replaceFirst(" ", ""));
+            if (line.startsWith(" ") || line.startsWith("\t")) {
+                parse.append(line.substring(1));
             } else {
                 iter.previous();
                 break;
