@@ -61,73 +61,26 @@ public class GoogleCalendarUriIntentFilter extends Activity {
      *
      * The URI contains an "eid" parameter, which is comprised of an ID, followed
      * by a space, followed by the calendar email address. The domain is sometimes
-     * shortened. See the switch statement. This is Base64-encoded before being
-     * added to the URI.
+     * shortened. See {@link GoogleCalendarEid#parse}. This is Base64-encoded before
+     * being added to the URI.
      *
      * @param uri incoming request
-     * @return the decoded event ID and calendar email
+     * @return the decoded event ID and calendar email, or null
      */
-    private String[] extractEidAndEmail(Uri uri) {
+    private GoogleCalendarEid extractEid(Uri uri) {
         try {
             String eidParam = uri.getQueryParameter("eid");
-            if (debug) Log.d(TAG, "eid=" + eidParam );
             if (eidParam == null) {
                 return null;
             }
 
             byte[] decodedBytes = Base64.decode(eidParam, Base64.DEFAULT);
-            if (debug) Log.d(TAG, "decoded eid=" + new String(decodedBytes) );
-
-            for (int spacePosn = 0; spacePosn < decodedBytes.length; spacePosn++) {
-                if (decodedBytes[spacePosn] == ' ') {
-                    int emailLen = decodedBytes.length - spacePosn - 1;
-                    if (spacePosn == 0 || emailLen < 3) {
-                        break;
-                    }
-
-                    String domain = null;
-                    if (decodedBytes[decodedBytes.length - 2] == '@') {
-                        // Drop the special one character domain
-                        emailLen--;
-
-                        switch(decodedBytes[decodedBytes.length - 1]) {
-                            case 'm':
-                                domain = "gmail.com";
-                                break;
-                            case 'g':
-                                domain = "group.calendar.google.com";
-                                break;
-                            case 'h':
-                                domain = "holiday.calendar.google.com";
-                                break;
-                            case 'i':
-                                domain = "import.calendar.google.com";
-                                break;
-                            case 'v':
-                                domain = "group.v.calendar.google.com";
-                                break;
-                            default:
-                                Log.wtf(TAG, "Unexpected one letter domain: "
-                                        + decodedBytes[decodedBytes.length - 1]);
-                                // Add sql wild card char to handle new cases
-                                // that we don't know about.
-                                domain = "%";
-                                break;
-                        }
-                    }
-
-                    String eid = new String(decodedBytes, 0, spacePosn);
-                    String email = new String(decodedBytes, spacePosn + 1, emailLen);
-                    if (debug) Log.d(TAG, "eid=   " + eid );
-                    if (debug) Log.d(TAG, "email= " + email );
-                    if (debug) Log.d(TAG, "domain=" + domain );
-                    if (domain != null) {
-                        email += domain;
-                    }
-
-                    return new String[] { eid, email };
-                }
+            GoogleCalendarEid eid = GoogleCalendarEid.parse(decodedBytes);
+            if (eid != null && eid.hasUnknownDomain()) {
+                Log.wtf(TAG, "Unexpected one letter domain: "
+                        + decodedBytes[decodedBytes.length - 1]);
             }
+            return eid;
         } catch (RuntimeException e) {
             Log.w(TAG, "Punting malformed URI " + uri);
         }
@@ -142,17 +95,13 @@ public class GoogleCalendarUriIntentFilter extends Activity {
         if (intent != null) {
             Uri uri = intent.getData();
             if (uri != null) {
-                String[] eidParts = extractEidAndEmail(uri);
-                if (eidParts == null) {
+                GoogleCalendarEid eid = extractEid(uri);
+                if (eid == null) {
                     Log.i(TAG, "Could not find event for uri: " +uri);
                 } else {
-                    final String syncId = eidParts[0];
-                    final String ownerAccount = eidParts[1];
+                    final String syncId = eid.getSyncId();
+                    final String ownerAccount = eid.getOwnerAccount();
                     if (debug) Log.d(TAG, "eidParts=" + syncId + "/" + ownerAccount);
-                    final String selection = Events._SYNC_ID + " LIKE \"%" + syncId + "\" AND "
-                            + Calendars.OWNER_ACCOUNT + " LIKE \"" + ownerAccount + "\"";
-
-                    if (debug) Log.d(TAG, "selection: " + selection);
 
                     if (!Utils.isCalendarPermissionGranted(this, false)) {
                         //If permission is not granted then just return.
@@ -160,7 +109,7 @@ public class GoogleCalendarUriIntentFilter extends Activity {
                         return;
                     }
                     Cursor eventCursor = getContentResolver().query(Events.CONTENT_URI,
-                            EVENT_PROJECTION, selection, null,
+                            EVENT_PROJECTION, GoogleCalendarEid.SELECTION, eid.selectionArgs(),
                             Calendars.CALENDAR_ACCESS_LEVEL + " desc");
                     if (debug) Log.d(TAG, "Found: " + eventCursor.getCount());
 
