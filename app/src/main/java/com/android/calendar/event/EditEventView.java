@@ -649,10 +649,13 @@ public class EditEventView implements View.OnClickListener, DialogInterface.OnCa
             String defaultCalendar = calendarOwner + "/" + calendarName;
             Utils.setSharedPreference(
                     mActivity, GeneralPreferences.KEY_DEFAULT_CALENDAR, defaultCalendar);
-            mModel.mOwnerAccount = calendarOwner;
-            if (TextUtils.isEmpty(mModel.mOrganizer)) {
+            if (TextUtils.isEmpty(mModel.mOrganizer)
+                    || mModel.mOwnerAccount == null
+                    || mModel.mOrganizer.equalsIgnoreCase(mModel.mOwnerAccount)) {
                 mModel.mOrganizer = calendarOwner;
+                mModel.mOrganizerDisplayName = calendarOwner;
             }
+            mModel.mOwnerAccount = calendarOwner;
             mModel.mIsOrganizer = calendarOwner.equalsIgnoreCase(mModel.mOrganizer);
             mModel.mCalendarId = mCalendarsCursor.getLong(EditEventHelper.CALENDARS_INDEX_ID);
         }
