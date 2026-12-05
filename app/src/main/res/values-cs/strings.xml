@@ -418,4 +418,9 @@
     <string name="reminder_before">%1$s předem</string>
     <string name="reminder_after">%1$s po</string>
     <string name="reminder_email_suffix">jako e-mail</string>
+    <string name="event_status_label">Stav</string>
+    <string name="event_status_none">Žádný stav</string>
+    <string name="event_status_confirmed">Potvrzeno</string>
+    <string name="event_status_tentative">Předběžně</string>
+    <string name="event_status_canceled">Zrušeno</string>
 </resources>
