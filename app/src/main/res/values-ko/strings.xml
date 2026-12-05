@@ -382,4 +382,9 @@
     <string name="reminder_before">%1$s 전</string>
     <string name="reminder_after">%1$s 후</string>
     <string name="reminder_email_suffix">이메일로</string>
+    <string name="event_status_label">상태</string>
+    <string name="event_status_none">상태 없음</string>
+    <string name="event_status_confirmed">확인됨</string>
+    <string name="event_status_tentative">잠정</string>
+    <string name="event_status_canceled">취소됨</string>
 </resources>
