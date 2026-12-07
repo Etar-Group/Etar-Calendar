@@ -378,4 +378,11 @@
     <string name="cal_export_calendar_title">Изнасяне</string>
     <string name="cal_export_calendar_summary">Изнасяне на всички събития от календара във файл ICS</string>
     <string name="cal_export_select_calendar_title">Изберете календар, който да бъде изнесен</string>
+    <string name="preferences_view_switch_buttons_summary">Избиране на дневен, седмичен или месечен изглед с докосване (месеците са съкратени в заглавието)</string>
+    <string name="preferences_view_switch_buttons">Бутони в лентата с инструменти</string>
+    <string name="event_status_label">Състояние</string>
+    <string name="event_status_none">Без състояние</string>
+    <string name="event_status_tentative">Вероятно</string>
+    <string name="event_status_confirmed">Потвърдено</string>
+    <string name="event_status_canceled">Отказано</string>
 </resources>
