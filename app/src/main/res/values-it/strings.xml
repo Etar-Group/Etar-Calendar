@@ -416,4 +416,9 @@
     <string name="reminder_before">%1$s prima</string>
     <string name="reminder_after">%1$s dopo</string>
     <string name="reminder_email_suffix">come email</string>
+    <string name="event_status_label">Stato</string>
+    <string name="event_status_none">Nessuno stato</string>
+    <string name="event_status_confirmed">Confermato</string>
+    <string name="event_status_tentative">Incerto</string>
+    <string name="event_status_canceled">Annullato</string>
 </resources>
