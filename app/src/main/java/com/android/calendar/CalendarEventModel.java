@@ -153,8 +153,8 @@ public class CalendarEventModel implements Serializable {
         if (defaultReminderMins != GeneralPreferences.NO_REMINDER) {
             // Assume all calendars allow at least one reminder.
             mHasAlarm = true;
-            mReminders.add(ReminderEntry.valueOf(defaultReminderMins));
-            mDefaultReminders.add(ReminderEntry.valueOf(defaultReminderMins));
+            mReminders.add(ReminderEntry.valueOf(defaultReminderMins, Reminders.METHOD_ALERT));
+            mDefaultReminders.add(ReminderEntry.valueOf(defaultReminderMins, Reminders.METHOD_ALERT));
         }
     }
 
@@ -932,7 +932,7 @@ public class CalendarEventModel implements Serializable {
          * @param minutes Number of minutes before the start of the event that the alert will fire.
          */
         public static ReminderEntry valueOf(int minutes) {
-            return valueOf(minutes, Reminders.METHOD_DEFAULT);
+            return valueOf(minutes, Reminders.METHOD_ALERT);
         }
 
         @Override
