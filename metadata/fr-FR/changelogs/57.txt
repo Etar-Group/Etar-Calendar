@@ -1,0 +1,3 @@
+- Ajout d'une option permettant l'affichage décalé des événements qui se chevauchent
+- Possibilité de choisir n'importe quel jour de la semaine comme premier jour de la semaine
+- Corrections de bugs

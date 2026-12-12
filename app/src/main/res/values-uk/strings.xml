@@ -404,4 +404,6 @@
     <string name="preferences_staggered_display_title">Почергові зображення</string>
     <string name="preferences_staggered_display_summary">Показувати події, що перекриваються, у шаховому порядку</string>
     <string name="cal_export_success">Подію успішно експортовано</string>
+    <string name="cal_export_calendar_title">Експортувати календар</string>
+    <string name="cal_export_select_calendar_title">Вибрати календар для експорту</string>
 </resources>

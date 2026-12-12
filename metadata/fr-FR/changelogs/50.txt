@@ -1,1 +1,1 @@
-- Corrections
+- Correction de bugs

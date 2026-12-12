@@ -4,7 +4,7 @@ Merkmale:
 - Verwendet Android-Kalender-Provider und zeigt alle synchronisierten Kalender.
 - Material Design.
 - Dunkles und helles Design.
-- Unterstützt Offline-Kalender.
+- Unterstützt lokale Kalender.
 - Agenda-Widget.
 - Unterstützt die Freigabe von Kalendern über ICS und die Möglichkeit, von der SD-Karte zu importieren/exportieren.
 - Mehrsprachige Benutzeroberfläche.

@@ -1,0 +1,5 @@
+- Correction d'un bug lié à l'UTC dans la fonction "Aller à"
+-  Chargement des événements lors du défilement dans la vue mensuelle
+- Ajout d'événements superposés
+- Ajout de l'autorisation WRITE_SYNC_SETTINGS pour éviter la duplication du calendrier lors de l'activation ou de la désactivation de la synchronisation
+- Corrections de bugs

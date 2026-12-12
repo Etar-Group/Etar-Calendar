@@ -1084,10 +1084,14 @@ public class EditEventHelper {
         // Insert the new reminders, if any
         for (int i = 0; i < len; i++) {
             ReminderEntry re = reminders.get(i);
+            int method = re.getMethod();
+            if (method == Reminders.METHOD_DEFAULT) {
+                method = Reminders.METHOD_ALERT;
+            }
 
             values.clear();
             values.put(Reminders.MINUTES, re.getMinutes());
-            values.put(Reminders.METHOD, re.getMethod());
+            values.put(Reminders.METHOD, method);
             values.put(Reminders.EVENT_ID, eventId);
             b = ContentProviderOperation.newInsert(Reminders.CONTENT_URI).withValues(values);
             ops.add(b.build());
@@ -1128,10 +1132,14 @@ public class EditEventHelper {
         // Insert the new reminders, if any
         for (int i = 0; i < len; i++) {
             ReminderEntry re = reminders.get(i);
+            int method = re.getMethod();
+            if (method == Reminders.METHOD_DEFAULT) {
+                method = Reminders.METHOD_ALERT;
+            }
 
             values.clear();
             values.put(Reminders.MINUTES, re.getMinutes());
-            values.put(Reminders.METHOD, re.getMethod());
+            values.put(Reminders.METHOD, method);
             b = ContentProviderOperation.newInsert(Reminders.CONTENT_URI).withValues(values);
             b.withValueBackReference(Reminders.EVENT_ID, eventIdIndex);
             ops.add(b.build());

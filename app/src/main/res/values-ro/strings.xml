@@ -418,4 +418,9 @@
     <string name="reminder_before">%1$s înainte</string>
     <string name="reminder_after">%1$s după</string>
     <string name="reminder_email_suffix">ca email</string>
+    <string name="event_status_label">Stare</string>
+    <string name="event_status_none">Fără stare</string>
+    <string name="event_status_confirmed">Confirmat</string>
+    <string name="event_status_tentative">Tentativă</string>
+    <string name="event_status_canceled">Anulat</string>
 </resources>
