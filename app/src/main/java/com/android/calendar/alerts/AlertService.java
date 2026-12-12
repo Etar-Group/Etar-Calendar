@@ -532,6 +532,7 @@ public class AlertService {
                     // the alert if you've responded to the event.
                     sendAlert = sendAlert && responded;
                 }
+                boolean alreadyFired = false;
                 if (sendAlert) {
                     if (state == CalendarAlerts.STATE_SCHEDULED || newAlertOverride) {
                         newState = CalendarAlerts.STATE_FIRED;
@@ -542,7 +543,7 @@ public class AlertService {
                         // when events are re-synced (e.g. contact birthday events
                         // during a contact sync), which would otherwise cause
                         // duplicate notifications with sound/vibrate.
-                        boolean alreadyFired = AlertUtils.BYPASS_DB
+                        alreadyFired = AlertUtils.BYPASS_DB
                                 && AlertUtils.hasAlertFiredInSharedPrefs(
                                         context, eventId, beginTime, alarmTime);
 
@@ -585,6 +586,16 @@ public class AlertService {
                 if (values.size() > 0) cr.update(alertUri, values, null, null);
 
                 if (state != CalendarAlerts.STATE_FIRED) {
+                    continue;
+                }
+
+                // This alert was already fired (tracked in SharedPrefs). Skip re-posting it to
+                // avoid duplicate notifications when provider/app reminders trigger again.
+                if (AlertUtils.BYPASS_DB && alreadyFired) {
+                    if (DEBUG) {
+                        Log.d(TAG, "Skipping already-fired alert for eventId:" + eventId
+                                + " begin:" + beginTime + " alarmTime:" + alarmTime);
+                    }
                     continue;
                 }
 
