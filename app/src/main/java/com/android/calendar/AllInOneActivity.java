@@ -82,6 +82,7 @@ import com.android.calendar.CalendarController.ViewType;
 import com.android.calendar.agenda.AgendaFragment;
 import com.android.calendar.alerts.AlertService;
 import com.android.calendar.month.MonthByWeekFragment;
+import com.android.calendar.selectcalendars.DrawerCalendarsMenu;
 import com.android.calendar.selectcalendars.SelectVisibleCalendarsFragment;
 import com.android.calendar.settings.GeneralPreferences;
 import com.android.calendar.settings.SettingsActivity;
@@ -215,6 +216,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
     private DrawerLayout mDrawerLayout;
     private Toolbar mToolbar;
     private NavigationView mNavigationView;
+    private DrawerCalendarsMenu mDrawerCalendars;
     private CalendarToolbarHandler mCalendarToolbarHandler;
     // Action bar
     private ActionBar mActionBar;
@@ -527,6 +529,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
 
     public void setupNavDrawer() {
         mNavigationView.setNavigationItemSelectedListener(this);
+        if (!mShowCalendarControls) {
+            mDrawerCalendars = new DrawerCalendarsMenu(this, mNavigationView);
+        }
         showActionBar();
     }
 
@@ -619,6 +624,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
 
         mContentResolver.registerContentObserver(CalendarContract.Events.CONTENT_URI,
                 true, mObserver);
+        if (mDrawerCalendars != null) {
+            mDrawerCalendars.start();
+        }
         if (mUpdateOnResume) {
             initFragments(mController.getTime(), mController.getViewType(), null);
             mUpdateOnResume = false;
@@ -671,6 +679,9 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
         }
 
         mContentResolver.unregisterContentObserver(mObserver);
+        if (mDrawerCalendars != null) {
+            mDrawerCalendars.stop();
+        }
         if (isFinishing()) {
             // Stop listening for changes that would require this to be refreshed
             SharedPreferences prefs = GeneralPreferences.Companion.getSharedPreferences(this);
@@ -1005,6 +1016,10 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
 
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
+        if (mDrawerCalendars != null && mDrawerCalendars.onItemSelected(item)) {
+            // Keep the drawer open so several calendars can be toggled in a row.
+            return false;
+        }
         final int itemId = item.getItemId();
         if (itemId == R.id.day_menu_item) {
             if (mCurrentView != ViewType.DAY) {
