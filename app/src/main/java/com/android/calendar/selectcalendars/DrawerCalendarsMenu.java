@@ -37,7 +37,6 @@ import android.view.View;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.MenuItemCompat;
 
-import com.android.calendar.Utils;
 import com.google.android.material.navigation.NavigationView;
 
 import java.util.ArrayList;
@@ -193,8 +192,8 @@ public class DrawerCalendarsMenu {
 
             int itemId = View.generateViewId();
             boolean visible = cursor.getInt(COLUMN_VISIBLE) != 0;
-            // Same color adjustment as the calendar's events, so the box matches them.
-            int color = Utils.getDisplayColorFromColor(mActivity, cursor.getInt(COLUMN_COLOR));
+            // The calendar's own color, like the dots in the settings screen.
+            int color = cursor.getInt(COLUMN_COLOR);
             MenuItem item = menu.add(groupId, itemId, ORDER, cursor.getString(COLUMN_DISPLAY_NAME));
             showVisibility(item, color, visible);
 
