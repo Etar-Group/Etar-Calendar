@@ -475,8 +475,6 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
                 long offset = useSelected ? 0 : DateUtils.WEEK_IN_MILLIS * mNumWeeks / 3;
                 controller.setTime(newTime + offset);
             }
-            // The selected time of this event becomes the controller's time, which the
-            // "new event" button uses. Pass the selected day, not the first day of the month.
             controller.sendEvent(this, EventType.UPDATE_TITLE, time, time, mSelectedDay, -1,
                     ViewType.CURRENT, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_NO_MONTH_DAY
                             | DateUtils.FORMAT_SHOW_YEAR, null, null);
