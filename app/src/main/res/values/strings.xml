@@ -895,6 +895,7 @@
     <string name="widget_event_overflow">+%d more</string>
     <!-- Custom reminder picker -->
     <string name="custom_reminder_label">Custom…</string>
+    <string name="last_used_reminder">Last used: %1$s</string>
     <string name="custom_reminder_title">Set reminder time</string>
     <string name="reminder_unit_minutes">Minutes</string>
     <string name="reminder_unit_hours">Hours</string>
