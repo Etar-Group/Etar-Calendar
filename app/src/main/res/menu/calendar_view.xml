@@ -25,11 +25,13 @@
         <item
             android:id="@+id/action_settings"
             android:alphabeticShortcut="s"
+            android:orderInCategory="100"
             android:icon="@drawable/outline_settings"
             android:title="@string/menu_preferences" />
 
         <item
             android:id="@+id/action_about"
+            android:orderInCategory="100"
             android:icon="@drawable/ic_info_outline"
             android:title="@string/preferences_menu_about" />
 
