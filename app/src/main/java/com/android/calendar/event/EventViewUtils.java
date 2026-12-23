@@ -17,6 +17,7 @@ package com.android.calendar.event;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.provider.CalendarContract.Reminders;
 import android.util.Log;
@@ -36,6 +37,7 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.ConstraintSet;
 
 import com.android.calendar.CalendarEventModel.ReminderEntry;
+import com.android.calendar.settings.GeneralPreferences;
 
 import java.util.ArrayList;
 
@@ -45,6 +47,8 @@ public class EventViewUtils {
     private static final String TAG = "EventViewUtils";
 
     public static final int CUSTOM_SELECTION_VALUE = -1;
+    public static final String KEY_LAST_CUSTOM_REMINDER_MINUTES = "preferences_last_custom_reminder_minutes";
+    public static final String KEY_LAST_CUSTOM_REMINDER_METHOD = "preferences_last_custom_reminder_method";
 
     private EventViewUtils() {
     }
@@ -319,6 +323,10 @@ public class EventViewUtils {
             return;
         }
 
+        SharedPreferences prefs = GeneralPreferences.Companion.getSharedPreferences(activity);
+        final int lastCustomMinutes = prefs.getInt(KEY_LAST_CUSTOM_REMINDER_MINUTES, Integer.MIN_VALUE);
+        final int lastCustomMethod = prefs.getInt(KEY_LAST_CUSTOM_REMINDER_METHOD, Reminders.METHOD_ALERT);
+
         LayoutInflater inflater = activity.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.dialog_add_reminder, null);
 
@@ -326,11 +334,31 @@ public class EventViewUtils {
         final RadioButton rb5 = dialogView.findViewById(R.id.time_5_min);
         final RadioButton rb10 = dialogView.findViewById(R.id.time_10_min);
         final RadioButton rb30 = dialogView.findViewById(R.id.time_30_min);
+        final RadioButton rbLastCustom = dialogView.findViewById(R.id.time_last_custom);
         final RadioButton rbCustom = dialogView.findViewById(R.id.time_custom);
 
         if (rb5 != null) rb5.setText(constructReminderLabel(activity, 5, false));
         if (rb10 != null) rb10.setText(constructReminderLabel(activity, 10, false));
         if (rb30 != null) rb30.setText(constructReminderLabel(activity, 30, false));
+
+        if (rbLastCustom != null) {
+            if (lastCustomMinutes != Integer.MIN_VALUE && lastCustomMinutes != 5 && lastCustomMinutes != 10 && lastCustomMinutes != 30) {
+                int absMinutes = Math.abs(lastCustomMinutes);
+                String label = constructReminderLabel(activity, absMinutes, false);
+                if (lastCustomMinutes < 0) {
+                    label = activity.getString(R.string.reminder_after, label);
+                } else {
+                    label = activity.getString(R.string.reminder_before, label);
+                }
+                if (lastCustomMethod == Reminders.METHOD_EMAIL) {
+                    label += " " + activity.getString(R.string.reminder_email_suffix);
+                }
+                rbLastCustom.setText(activity.getString(R.string.last_used_reminder, label));
+                rbLastCustom.setVisibility(View.VISIBLE);
+            } else {
+                rbLastCustom.setVisibility(View.GONE);
+            }
+        }
 
         final androidx.appcompat.app.AlertDialog[] dialogHolder = new androidx.appcompat.app.AlertDialog[1];
 
@@ -354,20 +382,23 @@ public class EventViewUtils {
                                 minuteLabels, methodValues, methodLabels, maxReminders, onItemSelected);
                     } else {
                         int minutes = 10;
+                        int selectedMethod = Reminders.METHOD_ALERT;
                         if (checkedTimeId == R.id.time_5_min) {
                             minutes = 5;
                         } else if (checkedTimeId == R.id.time_10_min) {
                             minutes = 10;
                         } else if (checkedTimeId == R.id.time_30_min) {
                             minutes = 30;
+                        } else if (checkedTimeId == R.id.time_last_custom) {
+                            minutes = lastCustomMinutes;
+                            selectedMethod = lastCustomMethod;
                         }
 
-                        int defaultMethod = Reminders.METHOD_ALERT;
-                        if (methodValues != null && !methodValues.isEmpty()) {
-                            defaultMethod = methodValues.get(0);
+                        if (checkedTimeId != R.id.time_last_custom && methodValues != null && !methodValues.isEmpty()) {
+                            selectedMethod = methodValues.get(0);
                         }
 
-                        ReminderEntry newReminder = ReminderEntry.valueOf(minutes, defaultMethod);
+                        ReminderEntry newReminder = ReminderEntry.valueOf(minutes, selectedMethod);
                         addReminder(activity, view, removeListener, items, minuteValues, minuteLabels,
                                 methodValues, methodLabels, newReminder, maxReminders, onItemSelected);
 
@@ -457,6 +488,12 @@ public class EventViewUtils {
                     if (checkedMethodRb != null && checkedMethodRb.getTag() instanceof Integer) {
                         selectedMethod = (Integer) checkedMethodRb.getTag();
                     }
+
+                    SharedPreferences prefs = GeneralPreferences.Companion.getSharedPreferences(activity);
+                    prefs.edit()
+                         .putInt(KEY_LAST_CUSTOM_REMINDER_MINUTES, customMinutes)
+                         .putInt(KEY_LAST_CUSTOM_REMINDER_METHOD, selectedMethod)
+                         .apply();
 
                     ReminderEntry newReminder = ReminderEntry.valueOf(customMinutes, selectedMethod);
                     addReminder(activity, view, removeListener, items, minuteValues, minuteLabels,
