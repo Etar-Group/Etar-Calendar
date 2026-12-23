@@ -591,7 +591,7 @@ public class AlertService {
 
                 // This alert was already fired (tracked in SharedPrefs). Skip re-posting it to
                 // avoid duplicate notifications when provider/app reminders trigger again.
-                if (AlertUtils.BYPASS_DB && alreadyFired) {
+                if (alreadyFired) {
                     if (DEBUG) {
                         Log.d(TAG, "Skipping already-fired alert for eventId:" + eventId
                                 + " begin:" + beginTime + " alarmTime:" + alarmTime);
