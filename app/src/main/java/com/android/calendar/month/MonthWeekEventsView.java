@@ -69,6 +69,8 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static final String TAG = "MonthView";
     private static final boolean DEBUG_LAYOUT = false;
     private static final int mClickedAlpha = 128;
+    // Size of the day numbers in percent when a larger event text is selected
+    private static final int LARGER_MONTH_NUMBER_PERCENT = 115;
     protected static StringBuilder mStringBuilder = new StringBuilder(50);
     // TODO recreate formatter when locale changes
     protected static Formatter mFormatter = new Formatter(mStringBuilder, Locale.getDefault());
@@ -462,6 +464,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private void setEventTextSize(int percent) {
         // The heights below depend on the font, so set it first
         setEventTypeface(percent);
+        setMonthNumberSize(percent);
 
         float titleSize = mTextSizeEventTitle * percent / 100f;
         mEventPaint.setTextSize(titleSize);
@@ -480,6 +483,22 @@ public class MonthWeekEventsView extends SimpleWeekView {
         mExtrasHeight = (int) (mEventExtrasPaint.descent() - mEventExtrasPaint.ascent() + 0.5f);
         mExtrasAscentHeight = (int) (-mEventExtrasPaint.ascent() + 0.5f);
         mExtrasDescent = (int) (mEventExtrasPaint.descent() + 0.5f);
+    }
+
+    /**
+     * Sets the size of the day numbers. They get a little bigger when the event
+     * text is larger than normal.
+     *
+     * @param eventTextPercent The event text size in percent, 100 is the normal size
+     */
+    private void setMonthNumberSize(int eventTextPercent) {
+        float numberSize = mTextSizeMonthNumber;
+        if (eventTextPercent > ViewDetailsPreferences.DEFAULT_EVENT_TEXT_SIZE_PERCENT) {
+            numberSize = numberSize * LARGER_MONTH_NUMBER_PERCENT / 100f;
+        }
+        mMonthNumPaint.setTextSize(numberSize);
+        mMonthNumAscentHeight = (int) (-mMonthNumPaint.ascent() + 0.5f);
+        mMonthNumHeight = (int) (mMonthNumPaint.descent() - mMonthNumPaint.ascent() + 0.5f);
     }
 
     /**
