@@ -79,6 +79,10 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     // The minimum time between requeries of the data if the db is
     // changing
     private static final int LOADER_THROTTLE_DELAY = 500;
+    // Returned as week position when the list of weeks is not shown yet
+    public static final int NO_SCROLL_POSITION = -1;
+    // Returned as visible day when the list of weeks is not shown yet
+    public static final long NO_VISIBLE_DAY = -1;
     protected static boolean mShowDetailsInMonth = false;
     private final Time mDesiredDay = new Time();
     private final Runnable mTZUpdater = new Runnable() {
@@ -163,6 +167,80 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     public MonthByWeekFragment(long initialTime, boolean isMiniMonth) {
         super(initialTime);
         mIsMiniMonth = isMiniMonth;
+    }
+
+    /**
+     * @return The list position of the first week that is visible, or
+     *         NO_SCROLL_POSITION if the list of weeks is not shown yet
+     */
+    public int getFirstVisibleWeekPosition() {
+        if (mListView == null || mListView.getChildAt(0) == null) {
+            return NO_SCROLL_POSITION;
+        }
+        return mListView.getFirstVisiblePosition();
+    }
+
+    /**
+     * @return The top of the first visible week in pixels, relative to the
+     *         top of the list. It is negative when the week is cut off.
+     */
+    public int getFirstVisibleWeekTop() {
+        if (mListView == null) {
+            return 0;
+        }
+        View child = mListView.getChildAt(0);
+        if (child == null) {
+            return 0;
+        }
+        return child.getTop();
+    }
+
+    /**
+     * @return The list position of the last week that is visible, or
+     *         NO_SCROLL_POSITION if the list of weeks is not shown yet
+     */
+    public int getLastVisibleWeekPosition() {
+        if (mListView == null) {
+            return NO_SCROLL_POSITION;
+        }
+        View child = mListView.getChildAt(mListView.getChildCount() - 1);
+        if (child == null) {
+            return NO_SCROLL_POSITION;
+        }
+        int position = mListView.getLastVisiblePosition();
+        // Do not count a last week that only shows a few pixels
+        int visibleHeight = mListView.getHeight() - child.getTop();
+        if (visibleHeight < WEEK_MIN_VISIBLE_HEIGHT) {
+            position--;
+        }
+        return position;
+    }
+
+    /**
+     * Finds a day of the month that is named in the title at the current
+     * scroll position. The month is taken from the same week as in
+     * updateMonthHighlight().
+     *
+     * @return The start of that day in milliseconds, or NO_VISIBLE_DAY if the
+     *         list of weeks is not shown yet
+     */
+    public long getVisibleDayMillis() {
+        if (mListView == null) {
+            return NO_VISIBLE_DAY;
+        }
+        View firstWeek = mListView.getChildAt(0);
+        if (firstWeek == null) {
+            return NO_VISIBLE_DAY;
+        }
+        // Skip a first week that only shows a few pixels
+        int offset = firstWeek.getBottom() < WEEK_MIN_VISIBLE_HEIGHT ? 1 : 0;
+        SimpleWeekView week =
+                (SimpleWeekView) mListView.getChildAt(SCROLL_HYST_WEEKS + offset);
+        if (week == null) {
+            return NO_VISIBLE_DAY;
+        }
+        Time lastDayOfWeek = new Time(mSelectedDay.getTimezone());
+        return lastDayOfWeek.setJulianDay(week.getFirstJulianDay() + DAYS_PER_WEEK - 1);
     }
 
     /**
