@@ -1251,12 +1251,22 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
     }
 
     private void adjustCellHeight() {
-        // The min is where 24 hours cover the entire visible area
-        int minCellHeight = (getHeight() - mFirstCell) / 24;
+        // The min is where 24 hours cover the entire visible area. Each hour
+        // also needs space for the line above it, and there is one last line.
+        int minCellHeight = (getHeight() - mFirstCell - HOUR_GAP) / 24 - HOUR_GAP;
         mCellHeight = mPreferredCellHeight;
         if (mCellHeight < minCellHeight) {
             mCellHeight = minCellHeight;
         }
+    }
+
+    /**
+     * Computes how far the hours can be scrolled, so that the end of the day is
+     * at the bottom of the view. It is 0 if the whole day fits into the view.
+     */
+    private int computeMaxViewStartY() {
+        int dayHeight = HOUR_GAP + 24 * (mCellHeight + HOUR_GAP);
+        return Math.max(dayHeight - mGridAreaHeight, 0);
     }
 
     /**
@@ -1346,10 +1356,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         Event.computePositions(mEvents, minimumDurationMillis, mDrawStaggered);
 
         // Compute the top of our reachable view
-        mMaxViewStartY = HOUR_GAP + 24 * (mCellHeight + HOUR_GAP) - mGridAreaHeight;
-        if (mMaxViewStartY < mCellHeight + HOUR_GAP) {
-            mMaxViewStartY = 0;
-        }
+        mMaxViewStartY = computeMaxViewStartY();
         if (DEBUG) {
             Log.e(TAG, "mViewStartY: " + mViewStartY);
             Log.e(TAG, "mMaxViewStartY: " + mMaxViewStartY);
@@ -4293,10 +4300,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
 
         int gestureCenterInPixels = (int) detector.getFocusY() - DAY_HEADER_HEIGHT - mAlldayHeight;
         mViewStartY = (int) (mGestureCenterHour * (mCellHeight + DAY_GAP)) - gestureCenterInPixels;
-        mMaxViewStartY = HOUR_GAP + 24 * (mCellHeight + HOUR_GAP) - mGridAreaHeight;
-        if (mMaxViewStartY < mCellHeight + HOUR_GAP) {
-            mMaxViewStartY = 0;
-        }
+        mMaxViewStartY = computeMaxViewStartY();
 
         if (mViewStartY < 0) {
             mViewStartY = 0;
