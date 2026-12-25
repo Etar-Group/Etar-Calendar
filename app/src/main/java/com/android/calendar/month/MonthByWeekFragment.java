@@ -79,6 +79,10 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     // The minimum time between requeries of the data if the db is
     // changing
     private static final int LOADER_THROTTLE_DELAY = 500;
+    // Returned as week position when the list of weeks is not shown yet
+    public static final int NO_SCROLL_POSITION = -1;
+    // Returned as visible day when the list of weeks is not shown yet
+    public static final long NO_VISIBLE_DAY = -1;
     protected static boolean mShowDetailsInMonth = false;
     private final Time mDesiredDay = new Time();
     private final Runnable mTZUpdater = new Runnable() {
@@ -129,6 +133,11 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
         }
     };
     private boolean mUserScrolled = false;
+    // Scroll position to go back to on the first resume, see
+    // setScrollToRestore(). It is used only once.
+    private int mRestoreFirstPosition = NO_SCROLL_POSITION;
+    private int mRestoreFirstTop = 0;
+    private int mRestoreLastPosition = NO_SCROLL_POSITION;
     private int mEventsLoadingDelay;
     private boolean mShowCalendarControls;
     private boolean mIsDetached;
@@ -163,6 +172,130 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
     public MonthByWeekFragment(long initialTime, boolean isMiniMonth) {
         super(initialTime);
         mIsMiniMonth = isMiniMonth;
+    }
+
+    /**
+     * @return The list position of the first week that is visible, or
+     *         NO_SCROLL_POSITION if the list of weeks is not shown yet
+     */
+    public int getFirstVisibleWeekPosition() {
+        if (mListView == null || mListView.getChildAt(0) == null) {
+            return NO_SCROLL_POSITION;
+        }
+        return mListView.getFirstVisiblePosition();
+    }
+
+    /**
+     * @return The top of the first visible week in pixels, relative to the
+     *         top of the list. It is negative when the week is cut off.
+     */
+    public int getFirstVisibleWeekTop() {
+        if (mListView == null) {
+            return 0;
+        }
+        View child = mListView.getChildAt(0);
+        if (child == null) {
+            return 0;
+        }
+        return child.getTop();
+    }
+
+    /**
+     * @return The list position of the last week that is visible, or
+     *         NO_SCROLL_POSITION if the list of weeks is not shown yet
+     */
+    public int getLastVisibleWeekPosition() {
+        if (mListView == null) {
+            return NO_SCROLL_POSITION;
+        }
+        View child = mListView.getChildAt(mListView.getChildCount() - 1);
+        if (child == null) {
+            return NO_SCROLL_POSITION;
+        }
+        int position = mListView.getLastVisiblePosition();
+        // Do not count a last week that only shows a few pixels
+        int visibleHeight = mListView.getHeight() - child.getTop();
+        if (visibleHeight < WEEK_MIN_VISIBLE_HEIGHT) {
+            position--;
+        }
+        return position;
+    }
+
+    /**
+     * Finds a day of the month that is named in the title at the current
+     * scroll position. The month is taken from the same week as in
+     * updateMonthHighlight().
+     *
+     * @return The start of that day in milliseconds, or NO_VISIBLE_DAY if the
+     *         list of weeks is not shown yet
+     */
+    public long getVisibleDayMillis() {
+        if (mListView == null) {
+            return NO_VISIBLE_DAY;
+        }
+        View firstWeek = mListView.getChildAt(0);
+        if (firstWeek == null) {
+            return NO_VISIBLE_DAY;
+        }
+        // Skip a first week that only shows a few pixels
+        int offset = firstWeek.getBottom() < WEEK_MIN_VISIBLE_HEIGHT ? 1 : 0;
+        SimpleWeekView week =
+                (SimpleWeekView) mListView.getChildAt(SCROLL_HYST_WEEKS + offset);
+        if (week == null) {
+            return NO_VISIBLE_DAY;
+        }
+        Time lastDayOfWeek = new Time(mSelectedDay.getTimezone());
+        return lastDayOfWeek.setJulianDay(week.getFirstJulianDay() + DAYS_PER_WEEK - 1);
+    }
+
+    /**
+     * Asks this fragment to scroll to a saved position when it is shown for
+     * the first time. Pass the values of the three getters above.
+     *
+     * @param firstPosition The list position of the first visible week
+     * @param firstTop The top of that week in pixels
+     * @param lastPosition The list position of the last visible week
+     */
+    public void setScrollToRestore(int firstPosition, int firstTop, int lastPosition) {
+        mRestoreFirstPosition = firstPosition;
+        mRestoreFirstTop = firstTop;
+        mRestoreLastPosition = lastPosition;
+    }
+
+    /**
+     * Scrolls to the position given to setScrollToRestore(), but only if the
+     * given day is visible there. Otherwise the list is left as it is.
+     *
+     * @param dayMillis The day that has to be visible, in milliseconds
+     */
+    private void restoreScrollPosition(long dayMillis) {
+        int firstPosition = mRestoreFirstPosition;
+        int firstTop = mRestoreFirstTop;
+        int lastPosition = mRestoreLastPosition;
+        // Forget the saved position, so it is not used again on a later resume
+        mRestoreFirstPosition = NO_SCROLL_POSITION;
+        mRestoreLastPosition = NO_SCROLL_POSITION;
+
+        if (firstPosition < 0 || lastPosition < firstPosition || mListView == null) {
+            return;
+        }
+
+        // Find the list position of the week that contains the given day
+        mTempTime.set(dayMillis);
+        long millis = mTempTime.normalize();
+        int dayPosition = Utils.getWeeksSinceEpochFromJulianDay(
+                Time.getJulianDay(millis, mTempTime.getGmtOffset()), mFirstDayOfWeek);
+        if (dayPosition < firstPosition || dayPosition > lastPosition) {
+            return;
+        }
+
+        mListView.setSelectionFromTop(firstPosition, firstTop);
+
+        // goTo() selected the first day of the month, which can be scrolled out
+        // of view. Select a visible day, so the next resume does not scroll.
+        mSelectedDay.set(dayMillis);
+        mSelectedDay.normalize();
+        mAdapter.setSelectedDay(mSelectedDay);
     }
 
     /**
@@ -377,7 +510,10 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
         mAdapter.setSelectedDay(mSelectedDay);
         mTZUpdater.run();
         mTodayUpdater.run();
+        // goTo() can change the selected day, so remember it first
+        long dayToShow = mSelectedDay.toMillis();
         goTo(mSelectedDay.toMillis(), false, true, false);
+        restoreScrollPosition(dayToShow);
     }
 
     @Override
