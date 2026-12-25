@@ -61,7 +61,8 @@ class ViewDetailsPreferences : PreferenceFragmentCompat() {
 
     private class PreferenceKeys(val KEY_DISPLAY_TIME: String,
                                  val KEY_DISPLAY_LOCATION: String,
-                                 val KEY_MAX_NUMBER_OF_LINES: String)
+                                 val KEY_MAX_NUMBER_OF_LINES: String,
+                                 val KEY_EVENT_TEXT_SIZE: String)
 
     private class PreferenceConfiguration(val keys: PreferenceKeys) {
         private lateinit var displayTime: ListPreference
@@ -107,6 +108,13 @@ class ViewDetailsPreferences : PreferenceFragmentCompat() {
             return prefs.getString(keys.KEY_MAX_NUMBER_OF_LINES, null)!!.toInt()
         }
 
+        /** Size of the event text in percent, 100 is the normal size */
+        fun getEventTextSizePercent(keys: PreferenceKeys): Int {
+            val percent = prefs.getString(keys.KEY_EVENT_TEXT_SIZE, null)?.toIntOrNull()
+                    ?: DEFAULT_EVENT_TEXT_SIZE_PERCENT
+            return percent.coerceAtLeast(DEFAULT_EVENT_TEXT_SIZE_PERCENT)
+        }
+
     }
 
     class Preferences {
@@ -116,6 +124,8 @@ class ViewDetailsPreferences : PreferenceFragmentCompat() {
         var LOCATION_VISIBILITY: Boolean
         @JvmField
         var MAX_LINES: Int
+        @JvmField
+        var EVENT_TEXT_SIZE_PERCENT: Int
 
         constructor(context: Context) {
             val prefs = DynamicPreferences(context)
@@ -123,12 +133,14 @@ class ViewDetailsPreferences : PreferenceFragmentCompat() {
             TIME_VISIBILITY = prefs.getTimeVisibility(keys)
             LOCATION_VISIBILITY = prefs.getShowLocation(keys)
             MAX_LINES = prefs.getMaxNumberOfLines(keys)
+            EVENT_TEXT_SIZE_PERCENT = prefs.getEventTextSizePercent(keys)
         }
 
         private constructor(prefs: Preferences) {
             TIME_VISIBILITY = TimeVisibility.SHOW_NONE
             LOCATION_VISIBILITY = prefs.LOCATION_VISIBILITY
             MAX_LINES = prefs.MAX_LINES
+            EVENT_TEXT_SIZE_PERCENT = prefs.EVENT_TEXT_SIZE_PERCENT
         }
 
         fun hideTime(): Preferences {
@@ -161,9 +173,14 @@ class ViewDetailsPreferences : PreferenceFragmentCompat() {
         private const val KEY_DISPLAY_LOCATION_H_PREF = "pref_display_location_horizontal"
         private const val KEY_MAX_NUMBER_OF_LINES_V_PREF = "pref_number_of_lines_vertical"
         private const val KEY_MAX_NUMBER_OF_LINES_H_PREF = "pref_number_of_lines_horizontal"
+        private const val KEY_EVENT_TEXT_SIZE_V_PREF = "pref_event_text_size_vertical"
+        private const val KEY_EVENT_TEXT_SIZE_H_PREF = "pref_event_text_size_horizontal"
 
-        private val LANDSCAPE_PREFS = PreferenceKeys(KEY_DISPLAY_TIME_H_PREF, KEY_DISPLAY_LOCATION_H_PREF, KEY_MAX_NUMBER_OF_LINES_H_PREF)
-        private val PORTRAIT_PREFS = PreferenceKeys(KEY_DISPLAY_TIME_V_PREF, KEY_DISPLAY_LOCATION_V_PREF, KEY_MAX_NUMBER_OF_LINES_V_PREF)
+        /** The normal event text size, also the smallest one that can be selected */
+        const val DEFAULT_EVENT_TEXT_SIZE_PERCENT = 100
+
+        private val LANDSCAPE_PREFS = PreferenceKeys(KEY_DISPLAY_TIME_H_PREF, KEY_DISPLAY_LOCATION_H_PREF, KEY_MAX_NUMBER_OF_LINES_H_PREF, KEY_EVENT_TEXT_SIZE_H_PREF)
+        private val PORTRAIT_PREFS = PreferenceKeys(KEY_DISPLAY_TIME_V_PREF, KEY_DISPLAY_LOCATION_V_PREF, KEY_MAX_NUMBER_OF_LINES_V_PREF, KEY_EVENT_TEXT_SIZE_V_PREF)
 
         private fun getDefaultTimeToShow(context: Context?): Int {
             return if (Utils.getConfigBool(context, R.bool.show_time_in_month)) TimeVisibility.SHOW_TIME_RANGE_BELOW.value else TimeVisibility.SHOW_NONE.value
