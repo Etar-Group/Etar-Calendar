@@ -460,6 +460,9 @@ public class MonthWeekEventsView extends SimpleWeekView {
      * @param percent The size in percent, 100 is the normal size
      */
     private void setEventTextSize(int percent) {
+        // The heights below depend on the font, so set it first
+        setEventTypeface(percent);
+
         float titleSize = mTextSizeEventTitle * percent / 100f;
         mEventPaint.setTextSize(titleSize);
         mSolidBackgroundEventPaint.setTextSize(titleSize);
@@ -477,6 +480,25 @@ public class MonthWeekEventsView extends SimpleWeekView {
         mExtrasHeight = (int) (mEventExtrasPaint.descent() - mEventExtrasPaint.ascent() + 0.5f);
         mExtrasAscentHeight = (int) (-mEventExtrasPaint.ascent() + 0.5f);
         mExtrasDescent = (int) (mEventExtrasPaint.descent() + 0.5f);
+    }
+
+    /**
+     * Sets the font of the event text. Larger text uses a narrow font, so that
+     * more of it fits into a day.
+     *
+     * @param percent The size in percent, 100 is the normal size
+     */
+    private void setEventTypeface(int percent) {
+        Typeface typeface = Typeface.DEFAULT;
+        if (percent > ViewDetailsPreferences.DEFAULT_EVENT_TEXT_SIZE_PERCENT) {
+            typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL);
+        }
+        mEventPaint.setTypeface(typeface);
+        mSolidBackgroundEventPaint.setTypeface(typeface);
+        mFramedEventPaint.setTypeface(typeface);
+        mDeclinedEventPaint.setTypeface(typeface);
+        mEventExtrasPaint.setTypeface(typeface);
+        mEventDeclinedExtrasPaint.setTypeface(typeface);
     }
 
     /**
