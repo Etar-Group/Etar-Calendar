@@ -163,6 +163,12 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
     private static final int MONTH_VIEW_WEEKS = 6;
     /** Month shown by the month view (from its title updates), 0 if unknown */
     private long mMonthViewDisplayedMillis;
+    /** Scroll position of the month view when it was last left, to go back to it */
+    private int mMonthScrollFirstPosition = MonthByWeekFragment.NO_SCROLL_POSITION;
+    private int mMonthScrollFirstTop = 0;
+    private int mMonthScrollLastPosition = MonthByWeekFragment.NO_SCROLL_POSITION;
+    /** A day that is visible at this scroll position */
+    private long mMonthScrollDayMillis = MonthByWeekFragment.NO_VISIBLE_DAY;
     private boolean mPaused = true;
     private boolean mUpdateOnResume = false;
     private boolean mHideControls = false;
@@ -406,7 +412,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             @Override
             public void handleOnBackPressed() {
                 if (mCurrentView == ViewType.EDIT || mBackToPreviousView) {
-                    mController.sendEvent(this, EventType.GO_TO, null, null, -1, mPreviousView);
+                    goBackToView(mPreviousView);
                 } else {
                     int defaultStartView = Utils.getViewTypeFromIntentAndSharedPref(mActivity);
 
@@ -416,7 +422,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
                             || defaultStartView == com.android.calendar.CalendarController.ViewType.DAY ) {
                        finish();
                     } else {
-                        mController.sendEvent(this, EventType.GO_TO, null, null, -1, defaultStartView);
+                        goBackToView(defaultStartView);
                     }
                 }
             }
@@ -1114,6 +1120,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             mCurrentView = viewType;
             updateViewSwitchButtons();
         }
+        saveMonthScrollPosition(fragmentManager.findFragmentById(viewId));
         // Create new fragment
         Fragment frag = null;
         Fragment secFrag = null;
@@ -1135,6 +1142,8 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             case ViewType.MONTH:
                 mNavigationView.getMenu().findItem(R.id.month_menu_item).setChecked(true);
                 frag = new MonthByWeekFragment(timeMillis, false);
+                ((MonthByWeekFragment) frag).setScrollToRestore(mMonthScrollFirstPosition,
+                        mMonthScrollFirstTop, mMonthScrollLastPosition);
                 if (mShowAgendaWithMonth) {
                     secFrag = new AgendaFragment(timeMillis, false);
                 }
@@ -1219,6 +1228,35 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
             }
             ft.commit();
         }
+    }
+
+    /**
+     * Remembers where the month view is scrolled to, so that a later month view can go back
+     * to the same weeks. Does nothing if the given fragment is not the month view.
+     */
+    private void saveMonthScrollPosition(Fragment oldFrag) {
+        if (!(oldFrag instanceof MonthByWeekFragment)) {
+            return;
+        }
+        MonthByWeekFragment monthFrag = (MonthByWeekFragment) oldFrag;
+        mMonthScrollFirstPosition = monthFrag.getFirstVisibleWeekPosition();
+        mMonthScrollFirstTop = monthFrag.getFirstVisibleWeekTop();
+        mMonthScrollLastPosition = monthFrag.getLastVisibleWeekPosition();
+        mMonthScrollDayMillis = monthFrag.getVisibleDayMillis();
+    }
+
+    /**
+     * Goes back to the given view. The month view is opened on a day of the weeks it showed
+     * before, even if another day was selected in the meantime.
+     */
+    private void goBackToView(int viewType) {
+        Time start = null;
+        if (viewType == ViewType.MONTH
+                && mMonthScrollDayMillis != MonthByWeekFragment.NO_VISIBLE_DAY) {
+            start = new Time(mTimeZone);
+            start.set(mMonthScrollDayMillis);
+        }
+        mController.sendEvent(this, EventType.GO_TO, start, null, -1, viewType);
     }
 
     private void refreshActionbarTitle(long timeMillis) {
