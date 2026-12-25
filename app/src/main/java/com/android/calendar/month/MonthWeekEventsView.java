@@ -69,6 +69,8 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static final String TAG = "MonthView";
     private static final boolean DEBUG_LAYOUT = false;
     private static final int mClickedAlpha = 128;
+    // Size of the day numbers in percent when a larger event text is selected
+    private static final int LARGER_MONTH_NUMBER_PERCENT = 115;
     protected static StringBuilder mStringBuilder = new StringBuilder(50);
     // TODO recreate formatter when locale changes
     protected static Formatter mFormatter = new Formatter(mStringBuilder, Locale.getDefault());
@@ -135,6 +137,8 @@ public class MonthWeekEventsView extends SimpleWeekView {
     protected int mExtrasHeight;
     protected int mExtrasAscentHeight;
     protected int mExtrasDescent;
+    // Height of the colored bar next to an event, grows with the event text
+    protected int mEventBarHeight;
     protected int mWeekNumAscentHeight;
     protected int mMonthBGColor;
     protected int mMonthBGOtherColor;
@@ -405,6 +409,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
             mOrientation = params.get(VIEW_PARAMS_ORIENTATION);
         }
 
+        updateEventTextSize();
         updateToday(tz);
         mNumCells = mNumDays + 1;
 
@@ -424,6 +429,95 @@ public class MonthWeekEventsView extends SimpleWeekView {
                 mTodayAnimator.start();
             }
         }
+    }
+
+    /**
+     * Applies the event text size from the settings. If the week is not high
+     * enough for that size, the largest size that fits is used.
+     */
+    private void updateEventTextSize() {
+        final int normalSize = ViewDetailsPreferences.DEFAULT_EVENT_TEXT_SIZE_PERCENT;
+        int percent = ViewDetailsPreferences.Companion.getPreferences(getContext())
+                .EVENT_TEXT_SIZE_PERCENT;
+        setEventTextSize(percent);
+        while (percent > normalSize && !isEventTextFitting()) {
+            percent = Math.max(percent - 5, normalSize);
+            setEventTextSize(percent);
+        }
+    }
+
+    /**
+     * Checks if there is space for one line of an event, or for the "+2" line
+     * that is shown when there is no space for the events.
+     */
+    private boolean isEventTextFitting() {
+        int availableSpace = new DayBoxBoundaries().getAvailableYSpace();
+        int neededSpace = Math.max(mEventHeight + mBorderSpace * 2, mExtrasHeight);
+        return neededSpace <= availableSpace;
+    }
+
+    /**
+     * Sets the size of the event text and everything that depends on it.
+     *
+     * @param percent The size in percent, 100 is the normal size
+     */
+    private void setEventTextSize(int percent) {
+        // The heights below depend on the font, so set it first
+        setEventTypeface(percent);
+        setMonthNumberSize(percent);
+
+        float titleSize = mTextSizeEventTitle * percent / 100f;
+        mEventPaint.setTextSize(titleSize);
+        mSolidBackgroundEventPaint.setTextSize(titleSize);
+        mFramedEventPaint.setTextSize(titleSize);
+        mDeclinedEventPaint.setTextSize(titleSize);
+        mEventAscentHeight = (int) (-mEventPaint.ascent() + 0.5f);
+        mEventHeight = (int) (mEventPaint.descent() - mEventPaint.ascent() + 0.5f);
+        mEventBarHeight = mEventSquareHeight * percent / 100;
+
+        // The normal time text can be larger than the title. Do not scale it
+        // on top of that, or the time would not fit into the day anymore.
+        float extrasSize = Math.max(mTextSizeEvent, titleSize);
+        mEventExtrasPaint.setTextSize(extrasSize);
+        mEventDeclinedExtrasPaint.setTextSize(extrasSize);
+        mExtrasHeight = (int) (mEventExtrasPaint.descent() - mEventExtrasPaint.ascent() + 0.5f);
+        mExtrasAscentHeight = (int) (-mEventExtrasPaint.ascent() + 0.5f);
+        mExtrasDescent = (int) (mEventExtrasPaint.descent() + 0.5f);
+    }
+
+    /**
+     * Sets the size of the day numbers. They get a little bigger when the event
+     * text is larger than normal.
+     *
+     * @param eventTextPercent The event text size in percent, 100 is the normal size
+     */
+    private void setMonthNumberSize(int eventTextPercent) {
+        float numberSize = mTextSizeMonthNumber;
+        if (eventTextPercent > ViewDetailsPreferences.DEFAULT_EVENT_TEXT_SIZE_PERCENT) {
+            numberSize = numberSize * LARGER_MONTH_NUMBER_PERCENT / 100f;
+        }
+        mMonthNumPaint.setTextSize(numberSize);
+        mMonthNumAscentHeight = (int) (-mMonthNumPaint.ascent() + 0.5f);
+        mMonthNumHeight = (int) (mMonthNumPaint.descent() - mMonthNumPaint.ascent() + 0.5f);
+    }
+
+    /**
+     * Sets the font of the event text. Larger text uses a narrow font, so that
+     * more of it fits into a day.
+     *
+     * @param percent The size in percent, 100 is the normal size
+     */
+    private void setEventTypeface(int percent) {
+        Typeface typeface = Typeface.DEFAULT;
+        if (percent > ViewDetailsPreferences.DEFAULT_EVENT_TEXT_SIZE_PERCENT) {
+            typeface = Typeface.create("sans-serif-condensed", Typeface.NORMAL);
+        }
+        mEventPaint.setTypeface(typeface);
+        mSolidBackgroundEventPaint.setTypeface(typeface);
+        mFramedEventPaint.setTypeface(typeface);
+        mDeclinedEventPaint.setTypeface(typeface);
+        mEventExtrasPaint.setTypeface(typeface);
+        mEventDeclinedExtrasPaint.setTypeface(typeface);
     }
 
     /**
@@ -1350,7 +1444,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
         public void setRectangle(int spanningDays, int numberOfLines) {
             r.left = mBoxBoundaries.getX();
             r.right = mBoxBoundaries.getX() + mEventSquareWidth;
-            r.top = mBoxBoundaries.getY() + mEventAscentHeight - mEventSquareHeight;
+            r.top = mBoxBoundaries.getY() + mEventAscentHeight - mEventBarHeight;
             r.bottom = mBoxBoundaries.getY() + mEventAscentHeight + (numberOfLines - 1) * mEventHeight;
         }
     }

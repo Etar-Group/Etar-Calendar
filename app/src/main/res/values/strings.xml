@@ -492,6 +492,11 @@
     <string name="display_time">Display time</string>
     <string name="display_location">Display location</string>
     <string name="maximum_number_of_lines">Max number of lines in event</string>
+    <string name="event_text_size">Event text size</string>
+    <string name="event_text_size_normal">Normal</string>
+    <string name="event_text_size_large">Large</string>
+    <string name="event_text_size_larger">Larger</string>
+    <string name="event_text_size_largest">Largest</string>
 
     <string name="default_start_last">Previously used view</string>
     <!-- Settings week start label to start week on specific day-->
