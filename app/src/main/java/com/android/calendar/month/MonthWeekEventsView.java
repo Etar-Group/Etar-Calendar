@@ -43,6 +43,7 @@ import android.os.Build;
 import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
+import android.view.animation.LinearInterpolator;
 
 import androidx.core.content.ContextCompat;
 
@@ -103,6 +104,10 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mEventRightPadding = 4;
     private static int mEventBottomPadding = 1;
     private static int mTodayHighlightWidth = 4;
+    // How often today is highlighted after a tap on the today button
+    private static final int TODAY_FLASH_COUNT = 2;
+    // How long one flash takes, in milliseconds
+    private static final int TODAY_FLASH_DURATION = 1300;
     private static int mSpacingWeekNumber = 0;
     private static int mBorderSpace;
     private static int mStrokeWidthAdj;
@@ -427,11 +432,15 @@ public class MonthWeekEventsView extends SimpleWeekView {
                     mTodayAnimator.removeAllListeners();
                     mTodayAnimator.cancel();
                 }
+                // Fade in fast, stay visible for a while and fade out fast. All steps
+                // between two values take the same time.
                 mTodayAnimator = ObjectAnimator.ofInt(this, "animateTodayAlpha",
-                        Math.max(mAnimateTodayAlpha, 80), 255);
-                mTodayAnimator.setDuration(150);
+                        0, 255, 255, 255, 255, 0);
+                mTodayAnimator.setInterpolator(new LinearInterpolator());
+                mTodayAnimator.setDuration(TODAY_FLASH_DURATION);
+                // The first flash is not a repeat
+                mTodayAnimator.setRepeatCount(TODAY_FLASH_COUNT - 1);
                 mAnimatorListener.setAnimator(mTodayAnimator);
-                mAnimatorListener.setFadingIn(true);
                 mTodayAnimator.addListener(mAnimatorListener);
                 mAnimateToday = true;
                 mTodayAnimator.start();
@@ -1904,7 +1913,6 @@ public class MonthWeekEventsView extends SimpleWeekView {
 
     class TodayAnimatorListener extends AnimatorListenerAdapter {
         private volatile Animator mAnimator = null;
-        private volatile boolean mFadingIn = false;
 
         @Override
         public void onAnimationEnd(Animator animation) {
@@ -1914,35 +1922,17 @@ public class MonthWeekEventsView extends SimpleWeekView {
                     animation.cancel();
                     return;
                 }
-                if (mFadingIn) {
-                    if (mTodayAnimator != null) {
-                        mTodayAnimator.removeAllListeners();
-                        mTodayAnimator.cancel();
-                    }
-                    mTodayAnimator = ObjectAnimator.ofInt(MonthWeekEventsView.this,
-                            "animateTodayAlpha", 255, 0);
-                    mAnimator = mTodayAnimator;
-                    mFadingIn = false;
-                    mTodayAnimator.addListener(this);
-                    mTodayAnimator.setDuration(600);
-                    mTodayAnimator.start();
-                } else {
-                    mAnimateToday = false;
-                    mAnimateTodayAlpha = 0;
-                    mAnimator.removeAllListeners();
-                    mAnimator = null;
-                    mTodayAnimator = null;
-                    invalidate();
-                }
+                mAnimateToday = false;
+                mAnimateTodayAlpha = 0;
+                mAnimator.removeAllListeners();
+                mAnimator = null;
+                mTodayAnimator = null;
+                invalidate();
             }
         }
 
         public void setAnimator(Animator animation) {
             mAnimator = animation;
-        }
-
-        public void setFadingIn(boolean fadingIn) {
-            mFadingIn = fadingIn;
         }
 
     }
