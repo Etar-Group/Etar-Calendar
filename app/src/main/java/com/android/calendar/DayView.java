@@ -427,6 +427,9 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
     private static final int MAX_EVENT_TEXT_LEN = 500;
     // smallest height to draw an event with
     private static float MIN_EVENT_HEIGHT = 24.0F; // in pixels
+    // Space below the last hour. A short event just before midnight is drawn with
+    // MIN_EVENT_HEIGHT, so it needs that much space below the end of the day.
+    private static int DAY_BOTTOM_PADDING = 24;
     private static int CALENDAR_COLOR_SQUARE_SIZE = 10;
     private static int EVENT_RECT_TOP_MARGIN = 1;
     private static int EVENT_RECT_BOTTOM_MARGIN = 0;
@@ -754,6 +757,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         MIN_EVENT_HEIGHT = fontHeight + EVENT_RECT_TOP_MARGIN + EVENT_RECT_BOTTOM_MARGIN
                 + EVENT_ALL_DAY_TEXT_TOP_MARGIN + EVENT_ALL_DAY_TEXT_BOTTOM_MARGIN + ALL_DAY_EVENT_RECT_BOTTOM_MARGIN;
         MIN_UNEXPANDED_ALLDAY_EVENT_HEIGHT = MIN_EVENT_HEIGHT;
+        DAY_BOTTOM_PADDING = (int) Math.ceil(MIN_EVENT_HEIGHT);
 
         mAnimateDayEventHeight = (int) MIN_UNEXPANDED_ALLDAY_EVENT_HEIGHT;
 
@@ -1251,12 +1255,25 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
     }
 
     private void adjustCellHeight() {
-        // The min is where 24 hours cover the entire visible area
-        int minCellHeight = (getHeight() - mFirstCell) / 24;
+        // The min is where 24 hours cover the entire visible area. Each hour
+        // also needs space for the line above it, and there is one last line.
+        int dayHeight = getHeight() - mFirstCell - DAY_BOTTOM_PADDING;
+        int minCellHeight = (dayHeight - HOUR_GAP) / 24 - HOUR_GAP;
+        // The view can be too low for 24 hours, for example in split screen
+        minCellHeight = Math.max(minCellHeight, 1);
         mCellHeight = mPreferredCellHeight;
         if (mCellHeight < minCellHeight) {
             mCellHeight = minCellHeight;
         }
+    }
+
+    /**
+     * Computes how far the hours can be scrolled, so that the end of the day is
+     * at the bottom of the view. It is 0 if the whole day fits into the view.
+     */
+    private int computeMaxViewStartY() {
+        int dayHeight = HOUR_GAP + 24 * (mCellHeight + HOUR_GAP);
+        return Math.max(dayHeight + DAY_BOTTOM_PADDING - mGridAreaHeight, 0);
     }
 
     /**
@@ -1336,7 +1353,8 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         mExpandAllDayRect.top = mExpandAllDayRect.bottom
                 - mExpandAlldayDrawable.getIntrinsicHeight();
 
-        mNumHours = mGridAreaHeight / (mCellHeight + HOUR_GAP);
+        // The padding can be higher than an hour, but there are only 24 hours
+        mNumHours = Math.min(mGridAreaHeight / (mCellHeight + HOUR_GAP), 24);
         mEventGeometry.setHourHeight(mCellHeight);
 
         final long minimumDurationMillis = (long)
@@ -1346,10 +1364,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         Event.computePositions(mEvents, minimumDurationMillis, mDrawStaggered);
 
         // Compute the top of our reachable view
-        mMaxViewStartY = HOUR_GAP + 24 * (mCellHeight + HOUR_GAP) - mGridAreaHeight;
-        if (mMaxViewStartY < mCellHeight + HOUR_GAP) {
-            mMaxViewStartY = 0;
-        }
+        mMaxViewStartY = computeMaxViewStartY();
         if (DEBUG) {
             Log.e(TAG, "mViewStartY: " + mViewStartY);
             Log.e(TAG, "mMaxViewStartY: " + mMaxViewStartY);
@@ -4293,10 +4308,7 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
 
         int gestureCenterInPixels = (int) detector.getFocusY() - DAY_HEADER_HEIGHT - mAlldayHeight;
         mViewStartY = (int) (mGestureCenterHour * (mCellHeight + DAY_GAP)) - gestureCenterInPixels;
-        mMaxViewStartY = HOUR_GAP + 24 * (mCellHeight + HOUR_GAP) - mGridAreaHeight;
-        if (mMaxViewStartY < mCellHeight + HOUR_GAP) {
-            mMaxViewStartY = 0;
-        }
+        mMaxViewStartY = computeMaxViewStartY();
 
         if (mViewStartY < 0) {
             mViewStartY = 0;
@@ -4692,8 +4704,10 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
             if (adjustedY < mFirstHourOffset) {
                 setSelectedHour(mSelectionHour - 1); /* In the partially visible hour */
             } else {
-                setSelectedHour(mSelectionHour +
-                        (adjustedY - mFirstHourOffset) / (mCellHeight + HOUR_GAP));
+                int hour = mSelectionHour +
+                        (adjustedY - mFirstHourOffset) / (mCellHeight + HOUR_GAP);
+                // A touch on the padding below the last hour selects the last hour
+                setSelectedHour(Math.min(hour, 23));
             }
 
             mSelectionAllday = false;
