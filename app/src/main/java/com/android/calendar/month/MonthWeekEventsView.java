@@ -39,6 +39,7 @@ import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.util.Log;
+import android.os.Build;
 import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
@@ -101,7 +102,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mEventLinePadding = 2;
     private static int mEventRightPadding = 4;
     private static int mEventBottomPadding = 1;
-    private static int mTodayHighlightWidth = 2;
+    private static int mTodayHighlightWidth = 4;
     private static int mSpacingWeekNumber = 0;
     private static int mBorderSpace;
     private static int mStrokeWidthAdj;
@@ -247,7 +248,19 @@ public class MonthWeekEventsView extends SimpleWeekView {
         mMonthBGOtherColor = DynamicThemeKt.getColor(context, "month_other_bgcolor");
         mMonthBGColor = DynamicThemeKt.getColor(context, "month_bgcolor");
         mDaySeparatorInnerColor = DynamicThemeKt.getColor(context, "month_grid_lines");
-        mTodayAnimateColor = DynamicThemeKt.getColor(context, "today_highlight_color");
+        if (!Utils.getSharedPreference(context, "pref_theme", "light").equals("light")) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Utils.isMonetAvailable(context)) {
+                mTodayAnimateColor = ContextCompat.getColor(context, android.R.color.system_accent1_100) & 0x00FFFFFF;
+            } else {
+                mTodayAnimateColor = 0x00FFFFFF;
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Utils.isMonetAvailable(context)) {
+                mTodayAnimateColor = ContextCompat.getColor(context, android.R.color.system_accent1_600) & 0x00FFFFFF;
+            } else {
+                mTodayAnimateColor = ContextCompat.getColor(context, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(context))) & 0x00FFFFFF;
+            }
+        }
         mClickedDayColor = DynamicThemeKt.getColor(context, "day_clicked_background_color");
     }
 
@@ -561,14 +574,20 @@ public class MonthWeekEventsView extends SimpleWeekView {
             canvas.drawRect(r, p);
         }
         if (mHasToday) {
-            int selectedColor = ContextCompat.getColor(mContext, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(mContext)));
-
             if (Utils.getSharedPreference(mContext, "pref_theme", "light").equals("light")) {
+                int selectedColor = ContextCompat.getColor(mContext, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(mContext)));
                 p.setColor(selectedColor);
-                p.setAlpha(72);
+                p.setAlpha(75);
             } else {
-                p.setColor(mMonthBGTodayColor);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Utils.isMonetAvailable(mContext)) {
+                    int lightAccentColor = ContextCompat.getColor(mContext, android.R.color.system_accent1_200);
+                    p.setColor(lightAccentColor);
+                    p.setAlpha(160);
+                } else {
+                    p.setColor(mMonthBGTodayColor);
+                }
             }
+
             r.left = computeDayLeftPosition(mTodayIndex);
             r.right = computeDayLeftPosition(mTodayIndex + 1);
             canvas.drawRect(r, p);
