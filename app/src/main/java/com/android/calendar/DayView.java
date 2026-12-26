@@ -1259,6 +1259,8 @@ public class DayView extends View implements View.OnCreateContextMenuListener,
         // also needs space for the line above it, and there is one last line.
         int dayHeight = getHeight() - mFirstCell - DAY_BOTTOM_PADDING;
         int minCellHeight = (dayHeight - HOUR_GAP) / 24 - HOUR_GAP;
+        // The view can be too low for 24 hours, for example in split screen
+        minCellHeight = Math.max(minCellHeight, 1);
         mCellHeight = mPreferredCellHeight;
         if (mCellHeight < minCellHeight) {
             mCellHeight = minCellHeight;
