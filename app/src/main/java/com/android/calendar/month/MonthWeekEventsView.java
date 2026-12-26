@@ -28,6 +28,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Paint.Style;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.provider.CalendarContract.Attendees;
@@ -39,9 +40,12 @@ import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
 import android.util.Log;
+import android.os.Build;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
+import android.view.animation.LinearInterpolator;
 
 import androidx.core.content.ContextCompat;
 
@@ -101,7 +105,11 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mEventLinePadding = 2;
     private static int mEventRightPadding = 4;
     private static int mEventBottomPadding = 1;
-    private static int mTodayHighlightWidth = 2;
+    private static int mTodayHighlightWidth = 4;
+    // How often today is highlighted after a tap on the today button
+    private static final int TODAY_FLASH_COUNT = 1;
+    // How long one flash takes, in milliseconds
+    private static final int TODAY_FLASH_DURATION = 1300;
     private static int mSpacingWeekNumber = 0;
     private static int mBorderSpace;
     private static int mStrokeWidthAdj;
@@ -247,7 +255,19 @@ public class MonthWeekEventsView extends SimpleWeekView {
         mMonthBGOtherColor = DynamicThemeKt.getColor(context, "month_other_bgcolor");
         mMonthBGColor = DynamicThemeKt.getColor(context, "month_bgcolor");
         mDaySeparatorInnerColor = DynamicThemeKt.getColor(context, "month_grid_lines");
-        mTodayAnimateColor = DynamicThemeKt.getColor(context, "today_highlight_color");
+        if (!Utils.getSharedPreference(context, "pref_theme", "light").equals("light")) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Utils.isMonetAvailable(context)) {
+                mTodayAnimateColor = ContextCompat.getColor(context, android.R.color.system_accent1_100) & 0x00FFFFFF;
+            } else {
+                mTodayAnimateColor = 0x00FFFFFF;
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Utils.isMonetAvailable(context)) {
+                mTodayAnimateColor = ContextCompat.getColor(context, android.R.color.system_accent1_600) & 0x00FFFFFF;
+            } else {
+                mTodayAnimateColor = ContextCompat.getColor(context, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(context))) & 0x00FFFFFF;
+            }
+        }
         mClickedDayColor = DynamicThemeKt.getColor(context, "day_clicked_background_color");
     }
 
@@ -414,11 +434,15 @@ public class MonthWeekEventsView extends SimpleWeekView {
                     mTodayAnimator.removeAllListeners();
                     mTodayAnimator.cancel();
                 }
+                // Fade in fast, stay visible for a while and fade out fast. All steps
+                // between two values take the same time.
                 mTodayAnimator = ObjectAnimator.ofInt(this, "animateTodayAlpha",
-                        Math.max(mAnimateTodayAlpha, 80), 255);
-                mTodayAnimator.setDuration(150);
+                        0, 255, 255, 255, 255, 0);
+                mTodayAnimator.setInterpolator(new LinearInterpolator());
+                mTodayAnimator.setDuration(TODAY_FLASH_DURATION);
+                // The first flash is not a repeat
+                mTodayAnimator.setRepeatCount(TODAY_FLASH_COUNT - 1);
                 mAnimatorListener.setAnimator(mTodayAnimator);
-                mAnimatorListener.setFadingIn(true);
                 mTodayAnimator.addListener(mAnimatorListener);
                 mAnimateToday = true;
                 mTodayAnimator.start();
@@ -446,7 +470,38 @@ public class MonthWeekEventsView extends SimpleWeekView {
 
     public void setAnimateTodayAlpha(int alpha) {
         mAnimateTodayAlpha = alpha;
+        invalidateTodayHighlight();
+    }
+
+    /**
+     * Draws this week again, and the list of weeks around it, because the list
+     * dims all other days. There is no parent if this week is scrolled away.
+     */
+    private void invalidateTodayHighlight() {
         invalidate();
+        if (getParent() instanceof View) {
+            ((View) getParent()).invalidate();
+        }
+    }
+
+    /**
+     * @return How strong today is highlighted right now, from 0 to 255. It is 0
+     *         if today is not in this week.
+     */
+    public int getTodayHighlightAlpha() {
+        if (!mHasToday || !mAnimateToday) {
+            return 0;
+        }
+        return mAnimateTodayAlpha;
+    }
+
+    /**
+     * Sets the given rectangle to the position of today inside of this week.
+     * Only use it if getTodayHighlightAlpha() is not 0.
+     */
+    public void getTodayRect(Rect todayRect) {
+        todayRect.set(computeDayLeftPosition(mTodayIndex), 0,
+                computeDayLeftPosition(mTodayIndex + 1), mHeight);
     }
 
     @Override
@@ -561,14 +616,20 @@ public class MonthWeekEventsView extends SimpleWeekView {
             canvas.drawRect(r, p);
         }
         if (mHasToday) {
-            int selectedColor = ContextCompat.getColor(mContext, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(mContext)));
-
             if (Utils.getSharedPreference(mContext, "pref_theme", "light").equals("light")) {
+                int selectedColor = ContextCompat.getColor(mContext, DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(mContext)));
                 p.setColor(selectedColor);
-                p.setAlpha(72);
+                p.setAlpha(75);
             } else {
-                p.setColor(mMonthBGTodayColor);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && Utils.isMonetAvailable(mContext)) {
+                    int lightAccentColor = ContextCompat.getColor(mContext, android.R.color.system_accent1_200);
+                    p.setColor(lightAccentColor);
+                    p.setAlpha(160);
+                } else {
+                    p.setColor(mMonthBGTodayColor);
+                }
             }
+
             r.left = computeDayLeftPosition(mTodayIndex);
             r.right = computeDayLeftPosition(mTodayIndex + 1);
             canvas.drawRect(r, p);
@@ -1885,7 +1946,6 @@ public class MonthWeekEventsView extends SimpleWeekView {
 
     class TodayAnimatorListener extends AnimatorListenerAdapter {
         private volatile Animator mAnimator = null;
-        private volatile boolean mFadingIn = false;
 
         @Override
         public void onAnimationEnd(Animator animation) {
@@ -1895,35 +1955,17 @@ public class MonthWeekEventsView extends SimpleWeekView {
                     animation.cancel();
                     return;
                 }
-                if (mFadingIn) {
-                    if (mTodayAnimator != null) {
-                        mTodayAnimator.removeAllListeners();
-                        mTodayAnimator.cancel();
-                    }
-                    mTodayAnimator = ObjectAnimator.ofInt(MonthWeekEventsView.this,
-                            "animateTodayAlpha", 255, 0);
-                    mAnimator = mTodayAnimator;
-                    mFadingIn = false;
-                    mTodayAnimator.addListener(this);
-                    mTodayAnimator.setDuration(600);
-                    mTodayAnimator.start();
-                } else {
-                    mAnimateToday = false;
-                    mAnimateTodayAlpha = 0;
-                    mAnimator.removeAllListeners();
-                    mAnimator = null;
-                    mTodayAnimator = null;
-                    invalidate();
-                }
+                mAnimateToday = false;
+                mAnimateTodayAlpha = 0;
+                mAnimator.removeAllListeners();
+                mAnimator = null;
+                mTodayAnimator = null;
+                invalidateTodayHighlight();
             }
         }
 
         public void setAnimator(Animator animation) {
             mAnimator = animation;
-        }
-
-        public void setFadingIn(boolean fadingIn) {
-            mFadingIn = fadingIn;
         }
 
     }
