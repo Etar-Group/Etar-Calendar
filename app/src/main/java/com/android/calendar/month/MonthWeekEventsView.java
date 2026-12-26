@@ -28,6 +28,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
 import android.graphics.Paint.Style;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.provider.CalendarContract.Attendees;
@@ -41,6 +42,7 @@ import android.text.format.DateUtils;
 import android.util.Log;
 import android.os.Build;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.animation.LinearInterpolator;
@@ -468,7 +470,38 @@ public class MonthWeekEventsView extends SimpleWeekView {
 
     public void setAnimateTodayAlpha(int alpha) {
         mAnimateTodayAlpha = alpha;
+        invalidateTodayHighlight();
+    }
+
+    /**
+     * Draws this week again, and the list of weeks around it, because the list
+     * dims all other days. There is no parent if this week is scrolled away.
+     */
+    private void invalidateTodayHighlight() {
         invalidate();
+        if (getParent() instanceof View) {
+            ((View) getParent()).invalidate();
+        }
+    }
+
+    /**
+     * @return How strong today is highlighted right now, from 0 to 255. It is 0
+     *         if today is not in this week.
+     */
+    public int getTodayHighlightAlpha() {
+        if (!mHasToday || !mAnimateToday) {
+            return 0;
+        }
+        return mAnimateTodayAlpha;
+    }
+
+    /**
+     * Sets the given rectangle to the position of today inside of this week.
+     * Only use it if getTodayHighlightAlpha() is not 0.
+     */
+    public void getTodayRect(Rect todayRect) {
+        todayRect.set(computeDayLeftPosition(mTodayIndex), 0,
+                computeDayLeftPosition(mTodayIndex + 1), mHeight);
     }
 
     @Override
@@ -1927,7 +1960,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
                 mAnimator.removeAllListeners();
                 mAnimator = null;
                 mTodayAnimator = null;
-                invalidate();
+                invalidateTodayHighlight();
             }
         }
 
