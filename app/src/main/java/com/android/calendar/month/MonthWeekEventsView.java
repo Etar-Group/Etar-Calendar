@@ -107,7 +107,7 @@ public class MonthWeekEventsView extends SimpleWeekView {
     private static int mEventBottomPadding = 1;
     private static int mTodayHighlightWidth = 4;
     // How often today is highlighted after a tap on the today button
-    private static final int TODAY_FLASH_COUNT = 2;
+    private static final int TODAY_FLASH_COUNT = 1;
     // How long one flash takes, in milliseconds
     private static final int TODAY_FLASH_DURATION = 1300;
     private static int mSpacingWeekNumber = 0;
