@@ -45,11 +45,11 @@ You can even configure in Etar which ones are to be shown and when adding
 an event to which calendar it should be added.
 
 ### Important permissions Etar requires
-- READ_CONTACTS(optional)  
+- READ_CONTACTS (optional)
   Is queried the first time an appointment is created and can be rejected. But then search and location suggestions no longer work.
-->allows search and location suggestions when adding guests to an event  
-- READ_CALENDAR & WRITE_CALENDAR  
-->read and create calendar events
+  This allows search and location suggestions when adding guests to an event.
+- READ_CALENDAR and WRITE_CALENDAR (required)
+  Etar uses Android's calendar provider even for offline calendars, so these permissions are needed to read and create events. If calendar access was denied, enable it in Android's app settings under **Permissions → Calendar**. Denying access can leave Etar without any calendars or cause screens that access calendar data to fail.
 
 ### Known issues with the ICS import feature
 
