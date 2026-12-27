@@ -1332,7 +1332,7 @@ public class AllInOneActivity extends AbstractCalendarActivity implements EventH
                 .build();
 
         MaterialDatePicker<Long> datePickerDialog = MaterialDatePicker.Builder.datePicker()
-                .setSelection(Calendar.getInstance().getTimeInMillis())
+                .setSelection(Utils.convertAlldayLocalToUTC(null, mController.getTime(), mTimeZone))
                 .setCalendarConstraints(calendarConstraints)
                 .setTitleText(R.string.goto_date)
                 .build();
