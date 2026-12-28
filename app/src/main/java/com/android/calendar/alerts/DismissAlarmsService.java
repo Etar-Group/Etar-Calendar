@@ -94,6 +94,7 @@ public class DismissAlarmsService extends IntentService {
                     (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             nm.cancel(notificationId);
         }
+        AlertUtils.cancelGroupSummaryIfLast(this, notificationId);
     }
 
     private String buildMultipleEventsQuery(long[] eventIds) {

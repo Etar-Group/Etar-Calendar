@@ -43,6 +43,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
 import com.android.calendar.Utils;
+import com.android.calendar.theme.DynamicThemeKt;
 import com.android.calendar.settings.GeneralPreferences;
 import com.android.calendar.calendarcommon2.Time;
 
@@ -60,6 +61,7 @@ public class AlertService {
 
     public static final String ALERT_CHANNEL_GROUP_ID = "alert_channel_group_01";
     public static final String FOREGROUND_CHANNEL_ID = "foreground_channel_01";
+    static final String REMINDER_GROUP_KEY = "reminders";
 
     // Hard limit to the number of notifications displayed.
     public static final int MAX_NOTIFICATIONS = 20;
@@ -144,7 +146,8 @@ public class AlertService {
         });
     }
 
-    static boolean updateAlertNotification(Context context) {
+    // Synchronized so that two overlapping refreshes can't both take a reminder for new.
+    static synchronized boolean updateAlertNotification(Context context) {
         ContentResolver cr = context.getContentResolver();
         NotificationMgr nm = new NotificationMgrWrapper(
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE));
@@ -223,6 +226,9 @@ public class AlertService {
         redistributeBuckets(highPriorityEvents, mediumPriorityEvents, lowPriorityEvents,
                 maxNotifications);
 
+        postGroupSummary(context, nm, highPriorityEvents, mediumPriorityEvents,
+                lowPriorityEvents);
+
         // Post the individual higher priority events (future and recently started
         // concurrent events).  Order these so that earlier start times appear higher in
         // the notification list.
@@ -276,8 +282,15 @@ public class AlertService {
                     lowPriorityEvents, expiredDigestTitle, false);
             }
 
-            // Add options for a quiet update.
-            addNotificationOptions(notification, true, expiredDigestTitle,
+            // Add options for a quiet update, unless a reminder came so late (snoozed, for
+            // example) that it is shown here first.
+            boolean quietUpdate = true;
+            for (NotificationInfo info : lowPriorityEvents) {
+                if (info.newAlert) {
+                    quietUpdate = false;
+                }
+            }
+            addNotificationOptions(context, notification, quietUpdate, expiredDigestTitle,
                     notificationPrefs.getDefaultVibrate(),
                     notificationPrefs.getRingtoneAndSilence(),
                     false); /* Do not show the LED for the expired events. */
@@ -635,6 +648,11 @@ public class AlertService {
                         dropOld = Math.abs(newStartInterval) < Math.abs(oldStartInterval);
                     }
 
+                    // Only one of the two is shown, and it has to make a sound if either is new.
+                    // Reminders of the same event at different times get here too.
+                    newInfo.newAlert |= oldInfo.newAlert;
+                    oldInfo.newAlert = newInfo.newAlert;
+
                     if (dropOld) {
                         // This is a recurring event that has a more relevant start time,
                         // drop other reminder in favor of this one.
@@ -728,7 +746,7 @@ public class AlertService {
             // 1 sound per group of notifications.
             ringtone = prefs.getRingtoneAndSilence();
         }
-        addNotificationOptions(notification, quietUpdate, tickerText,
+        addNotificationOptions(context, notification, quietUpdate, tickerText,
                 prefs.getDefaultVibrate(), ringtone,
                 true); /* Show the LED for these non-expired events */
 
@@ -743,6 +761,41 @@ public class AlertService {
         }
     }
 
+    /**
+     * Posts the silent summary of the group all reminders are in. Without one, Android 16 groups
+     * them by itself, which can mute a new reminder or make a sound for a quiet update.
+     */
+    private static void postGroupSummary(Context context, NotificationMgr nm,
+            List<NotificationInfo> highPriorityEvents, List<NotificationInfo> mediumPriorityEvents,
+            List<NotificationInfo> lowPriorityEvents) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return;
+        }
+        List<NotificationInfo> events = new ArrayList<NotificationInfo>(highPriorityEvents);
+        events.addAll(mediumPriorityEvents);
+        events.addAll(lowPriorityEvents);
+        // Use the channel of a new reminder: if the user has blocked it, there is no sound to lose.
+        NotificationInfo channelEvent = events.get(0);
+        for (NotificationInfo info : events) {
+            if (info.newAlert) {
+                channelEvent = info;
+                break;
+            }
+        }
+        int color = DynamicThemeKt.getColorId(DynamicThemeKt.getPrimaryColor(context));
+        Notification summary = new Notification.Builder(context,
+                UtilsKt.channelId(channelEvent.calendarId))
+                .setSmallIcon(R.drawable.stat_notify_calendar_events)
+                .setColor(ContextCompat.getColor(context, color))
+                .setShowWhen(false)
+                .setGroup(REMINDER_GROUP_KEY)
+                .setGroupSummary(true)
+                .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
+                .build();
+        nm.notify(context, AlertUtils.GROUP_SUMMARY_NOTIFICATION_ID,
+                new NotificationWrapper(summary));
+    }
+
     private static String getTickerText(String eventName, String location) {
         String tickerText = eventName;
         if (!TextUtils.isEmpty(location)) {
@@ -751,8 +804,8 @@ public class AlertService {
         return tickerText;
     }
 
-    private static void addNotificationOptions(NotificationWrapper nw, boolean quietUpdate,
-            String tickerText, boolean defaultVibrate, String reminderRingtone,
+    private static void addNotificationOptions(Context context, NotificationWrapper nw,
+            boolean quietUpdate, String tickerText, boolean defaultVibrate, String reminderRingtone,
             boolean showLights) {
         Notification notification = nw.mNotification;
 
@@ -780,6 +833,17 @@ public class AlertService {
             // string will be empty.
             notification.sound = TextUtils.isEmpty(reminderRingtone) ? null : Uri
                     .parse(reminderRingtone);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // Since Android 8 the channel decides the sound, so leaving notification.sound unset
+            // doesn't silence a quiet update. In a group where only the summary alerts (and ours
+            // never does) it stays silent, also when it moves to another notification ID.
+            nw.mNotification = Notification.Builder.recoverBuilder(context, notification)
+                    .setGroup(REMINDER_GROUP_KEY)
+                    .setGroupAlertBehavior(quietUpdate ? Notification.GROUP_ALERT_SUMMARY
+                            : Notification.GROUP_ALERT_ALL)
+                    .build();
         }
     }
 

@@ -28,8 +28,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.CalendarContract;
 import android.provider.CalendarContract.CalendarAlerts;
+import android.service.notification.StatusBarNotification;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.format.DateUtils;
@@ -39,6 +41,7 @@ import androidx.core.content.ContextCompat;
 import androidx.work.Data;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
+import androidx.work.OutOfQuotaPolicy;
 import androidx.work.WorkManager;
 
 import com.android.calendar.EventInfoActivity;
@@ -55,6 +58,8 @@ public class AlertUtils {
     // We use one notification id for the expired events notification.  All
     // other notifications (the 'active' future/concurrent ones) use a unique ID.
     public static final int EXPIRED_GROUP_NOTIFICATION_ID = 0;
+    // Above the IDs of the reminders themselves, which go up to MAX_NOTIFICATIONS.
+    static final int GROUP_SUMMARY_NOTIFICATION_ID = AlertService.MAX_NOTIFICATIONS + 1;
     public static final String EVENT_ID_KEY = "eventid";
     public static final String EVENT_START_KEY = "eventstart";
     public static final String EVENT_END_KEY = "eventend";
@@ -91,6 +96,12 @@ public class AlertUtils {
         return new AlarmManagerInterface() {
             @Override
             public void set(int type, long triggerAtMillis, PendingIntent operation) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                        && !mgr.canScheduleExactAlarms()) {
+                    // setExactAndAllowWhileIdle would throw a SecurityException
+                    mgr.setAndAllowWhileIdle(type, triggerAtMillis, operation);
+                    return;
+                }
                 mgr.setExactAndAllowWhileIdle(type, triggerAtMillis, operation);
             }
         };
@@ -239,6 +250,7 @@ public class AlertUtils {
             NotificationManager notificationManager =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             notificationManager.cancel(notificationId);
+            cancelGroupSummaryIfLast(context, notificationId);
         }
 
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CALENDAR)
@@ -255,6 +267,24 @@ public class AlertUtils {
         values.put(CalendarAlerts.STATE, CalendarAlerts.STATE_DISMISSED);
 
         resolver.update(CalendarAlerts.CONTENT_URI, values, selection, null);
+    }
+
+    /**
+     * Removes the summary of the reminders' group if the notification that was just cancelled was
+     * the last one in it. Android's notification shade does this for a swipe, but nothing does it
+     * for a notification that the app itself or a watch cancels.
+     */
+    static void cancelGroupSummaryIfLast(Context context, int cancelledId) {
+        NotificationManager nm =
+                (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+            if (AlertService.REMINDER_GROUP_KEY.equals(sbn.getNotification().getGroup())
+                    && sbn.getId() != cancelledId
+                    && sbn.getId() != GROUP_SUMMARY_NOTIFICATION_ID) {
+                return;
+            }
+        }
+        nm.cancel(GROUP_SUMMARY_NOTIFICATION_ID);
     }
 
     public static SharedPreferences getFiredAlertsTable(Context context) {
@@ -372,6 +402,7 @@ public class AlertUtils {
         OneTimeWorkRequest alertWorkRequest = new OneTimeWorkRequest.Builder(AlertWorker.class)
                 .setInputData(inputData)
                 .addTag("alert_processing_work")
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build();
 
         // Queue work to avoid duplicates

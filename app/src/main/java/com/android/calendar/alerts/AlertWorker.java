@@ -23,7 +23,8 @@ import ws.xsoh.etar.R;
 
 /**
  * Worker class to handle calendar alerts processing.
- * Runs as a Foreground Worker to ensure time-critical tasks are not killed.
+ * Runs as expedited work. It must not call setForegroundAsync itself: since Android 12 an app in
+ * the background may not start a foreground service, unless it is exempt from battery optimization.
  */
 public class AlertWorker extends ListenableWorker {
 
@@ -77,48 +78,20 @@ public class AlertWorker extends ListenableWorker {
         });
     }
 
+    // Expedited work runs as a foreground service before Android 12.
+    @NonNull
+    @Override
+    public ListenableFuture<ForegroundInfo> getForegroundInfoAsync() {
+        return createForegroundInfoAsync();
+    }
+
     @NonNull
     @Override
     public ListenableFuture<Result> startWork() {
         ListenableFuture<Result> workFuture = CallbackToFutureAdapter.getFuture(completer -> {
             mWorkCompleter.set(completer); // Store completer for cancellation
 
-            ListenableFuture<ForegroundInfo> foregroundInfoFuture = createForegroundInfoAsync();
-
-            foregroundInfoFuture.addListener(() -> {
-                try {
-                    if (isStopped()) { // Check if work is already stopped
-                        Log.i(TAG, "Work cancelled before starting foreground service.");
-                        completer.set(Result.failure());
-                        return;
-                    }
-
-                    ForegroundInfo foregroundInfo = foregroundInfoFuture.get();
-
-                    // Set the worker to run in the foreground
-                    // This returns a ListenableFuture<Void>, which we can listen to for success/failure
-                    // of the setForegroundAsync operation itself.
-                    ListenableFuture<Void> setForegroundFuture = setForegroundAsync(foregroundInfo);
-
-                    setForegroundFuture.addListener(() -> {
-                        try {
-                            setForegroundFuture.get();
-                            Log.d(TAG, "Successfully set worker to run in foreground. Starting actual work.");
-
-                            // Proceed with the actual work on the background thread
-                            performActualWork(completer);
-
-                        } catch (Throwable e) {
-                            Log.e(TAG, "Failed to set worker to foreground or foregrounding was cancelled.", e);
-                            completer.set(Result.failure());
-                        }
-                    }, mBackgroundExecutor);
-
-                } catch (Throwable e) {
-                    Log.e(TAG, "Failed to obtain ForegroundInfo. Worker cannot start in foreground.", e);
-                    completer.set(Result.failure());
-                }
-            }, mBackgroundExecutor); // Run listener on background executor
+            performActualWork(completer);
 
             // This string is used for debugging purposes by CallbackToFutureAdapter.
             return "startWork for AlertWorker";
@@ -153,6 +126,8 @@ public class AlertWorker extends ListenableWorker {
             }
 
             try {
+                // A notification for a calendar without a channel would be dropped
+                AlertService.createChannels(getApplicationContext());
                 // Delegate the entire logic to the static AlertService class
                 AlertService.handleAction(getApplicationContext(), action);
                 Log.d(TAG, "Alert action '" + action + "' processed successfully.");

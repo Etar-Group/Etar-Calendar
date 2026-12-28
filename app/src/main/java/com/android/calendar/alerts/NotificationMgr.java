@@ -32,6 +32,7 @@ public abstract class NotificationMgr {
      */
     public void cancelAll() {
         cancelAllBetween(0, AlertService.MAX_NOTIFICATIONS);
+        cancel(AlertUtils.GROUP_SUMMARY_NOTIFICATION_ID);
     }
 
     /**
