@@ -275,6 +275,9 @@ public class AlertUtils {
      * for a notification that the app itself or a watch cancels.
      */
     static void cancelGroupSummaryIfLast(Context context, int cancelledId) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return;
+        }
         NotificationManager nm =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         for (StatusBarNotification sbn : nm.getActiveNotifications()) {

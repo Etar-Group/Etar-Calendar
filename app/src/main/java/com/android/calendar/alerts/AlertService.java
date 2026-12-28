@@ -936,17 +936,6 @@ public class AlertService {
                 !Boolean.TRUE.equals(sReceivedProviderReminderBroadcast)) ||
                 action.equals(Intent.ACTION_LOCALE_CHANGED)) {
 
-            // b/7652098: Add a delay after the provider-changed event before refreshing
-            // notifications to help issue with the unbundled app installed on HTC having
-            // stale notifications.
-            if (action.equals(Intent.ACTION_PROVIDER_CHANGED)) {
-                try {
-                    Thread.sleep(5000);
-                } catch (Exception e) {
-                    // Ignore.
-                }
-            }
-
             updateAlertNotification(context);
         } else if (action.equals(Intent.ACTION_TIME_CHANGED)) {
             rescheduleAndDisplayTimeChanged(context);
