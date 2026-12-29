@@ -181,6 +181,13 @@
                             style="@style/TextAppearance.RecurrencePickerStyle"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
+
+                        <RadioButton
+                            android:id="@+id/repeatMonthlyByLastDayOfTheWeek"
+                            style="@style/TextAppearance.RecurrencePickerStyle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone" />
                     </RadioGroup>
 
                     <LinearLayout
