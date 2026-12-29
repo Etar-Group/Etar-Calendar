@@ -916,8 +916,7 @@ public class AlertService {
 
         if (providerReminder ||
                 action.equals(Intent.ACTION_PROVIDER_CHANGED) ||
-                (action.equals(AlertReceiver.EVENT_REMINDER_APP_ACTION) &&
-                !Boolean.TRUE.equals(sReceivedProviderReminderBroadcast)) ||
+                action.equals(AlertReceiver.EVENT_REMINDER_APP_ACTION) ||
                 action.equals(Intent.ACTION_LOCALE_CHANGED)) {
             updateAlertNotification(context);
         } else if (action.equals(Intent.ACTION_TIME_CHANGED)) {
