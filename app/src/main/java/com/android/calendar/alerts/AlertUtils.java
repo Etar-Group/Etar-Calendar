@@ -58,7 +58,6 @@ public class AlertUtils {
     // We use one notification id for the expired events notification.  All
     // other notifications (the 'active' future/concurrent ones) use a unique ID.
     public static final int EXPIRED_GROUP_NOTIFICATION_ID = 0;
-    // Above the IDs of the reminders themselves, which go up to MAX_NOTIFICATIONS.
     static final int GROUP_SUMMARY_NOTIFICATION_ID = AlertService.MAX_NOTIFICATIONS + 1;
     public static final String EVENT_ID_KEY = "eventid";
     public static final String EVENT_START_KEY = "eventstart";
@@ -97,12 +96,11 @@ public class AlertUtils {
             @Override
             public void set(int type, long triggerAtMillis, PendingIntent operation) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                        && !mgr.canScheduleExactAlarms()) {
-                    // setExactAndAllowWhileIdle would throw a SecurityException
+                        && !Utils.canScheduleAlarms(context)) {
                     mgr.setAndAllowWhileIdle(type, triggerAtMillis, operation);
-                    return;
+                } else {
+                    mgr.setExactAndAllowWhileIdle(type, triggerAtMillis, operation);
                 }
-                mgr.setExactAndAllowWhileIdle(type, triggerAtMillis, operation);
             }
         };
     }
@@ -270,24 +268,26 @@ public class AlertUtils {
     }
 
     /**
-     * Removes the summary of the reminders' group if the notification that was just cancelled was
-     * the last one in it. Android's notification shade does this for a swipe, but nothing does it
-     * for a notification that the app itself or a watch cancels.
+     * Removes the group summary if the cancelled notification was the last reminder. Android does
+     * this itself for a swipe, but not when Etar or a watch cancels the reminder.
      */
     static void cancelGroupSummaryIfLast(Context context, int cancelledId) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+        if (!Utils.isOreoOrLater()) {
             return;
         }
         NotificationManager nm =
                 (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        for (StatusBarNotification sbn : nm.getActiveNotifications()) {
-            if (AlertService.REMINDER_GROUP_KEY.equals(sbn.getNotification().getGroup())
-                    && sbn.getId() != cancelledId
-                    && sbn.getId() != GROUP_SUMMARY_NOTIFICATION_ID) {
-                return;
+        // Cancelling the summary would also cancel a reminder that is being posted right now.
+        synchronized (AlertService.class) {
+            for (StatusBarNotification sbn : nm.getActiveNotifications()) {
+                if (AlertService.REMINDER_GROUP_KEY.equals(sbn.getNotification().getGroup())
+                        && sbn.getId() != cancelledId
+                        && sbn.getId() != GROUP_SUMMARY_NOTIFICATION_ID) {
+                    return;
+                }
             }
+            nm.cancel(GROUP_SUMMARY_NOTIFICATION_ID);
         }
-        nm.cancel(GROUP_SUMMARY_NOTIFICATION_ID);
     }
 
     public static SharedPreferences getFiredAlertsTable(Context context) {

@@ -23,8 +23,7 @@ import ws.xsoh.etar.R;
 
 /**
  * Worker class to handle calendar alerts processing.
- * Runs as expedited work. It must not call setForegroundAsync itself: since Android 12 an app in
- * the background may not start a foreground service, unless it is exempt from battery optimization.
+ * Runs as expedited work, which WorkManager turns into a foreground service before Android 12.
  */
 public class AlertWorker extends ListenableWorker {
 
@@ -46,7 +45,8 @@ public class AlertWorker extends ListenableWorker {
      * @return A ListenableFuture that resolves to ForegroundInfo or an exception if creation fails.
      */
     @NonNull
-    private ListenableFuture<ForegroundInfo> createForegroundInfoAsync() {
+    @Override
+    public ListenableFuture<ForegroundInfo> getForegroundInfoAsync() {
         return CallbackToFutureAdapter.getFuture(completer -> {
             mBackgroundExecutor.execute(() -> {
                 try {
@@ -74,15 +74,8 @@ public class AlertWorker extends ListenableWorker {
                 }
             });
             // This string is used for debugging purposes by CallbackToFutureAdapter.
-            return "createForegroundInfoAsync for AlertWorker";
+            return "getForegroundInfoAsync for AlertWorker";
         });
-    }
-
-    // Expedited work runs as a foreground service before Android 12.
-    @NonNull
-    @Override
-    public ListenableFuture<ForegroundInfo> getForegroundInfoAsync() {
-        return createForegroundInfoAsync();
     }
 
     @NonNull
@@ -126,7 +119,6 @@ public class AlertWorker extends ListenableWorker {
             }
 
             try {
-                // A notification for a calendar without a channel would be dropped
                 AlertService.createChannels(getApplicationContext());
                 // Delegate the entire logic to the static AlertService class
                 AlertService.handleAction(getApplicationContext(), action);

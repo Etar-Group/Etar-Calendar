@@ -86,15 +86,18 @@ public class DismissAlarmsService extends IntentService {
             Log.d(TAG, "Manifest.permission.WRITE_CALENDAR is not granted");
             return;
         }
-        resolver.update(uri, values, selection, null);
+        // A refresh in between could give the notification ID to another reminder.
+        synchronized (AlertService.class) {
+            resolver.update(uri, values, selection, null);
 
-        // Remove from notification bar.
-        if (notificationId != -1) {
-            NotificationManager nm =
-                    (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            nm.cancel(notificationId);
+            // Remove from notification bar.
+            if (notificationId != -1) {
+                NotificationManager nm =
+                        (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                nm.cancel(notificationId);
+            }
+            AlertUtils.cancelGroupSummaryIfLast(this, notificationId);
         }
-        AlertUtils.cancelGroupSummaryIfLast(this, notificationId);
     }
 
     private String buildMultipleEventsQuery(long[] eventIds) {
