@@ -1049,7 +1049,6 @@ public class EditEventView implements View.OnClickListener, DialogInterface.OnCa
         }
 
         populateWhen();
-        populateRepeats();
         updateAttendees(model.mAttendeesList);
 
         updateView();
@@ -1223,6 +1222,10 @@ public class EditEventView implements View.OnClickListener, DialogInterface.OnCa
     }
 
     private void setViewStates(int mode) {
+        // Recheck the rule when switching edit modes. Synced events can have
+        // recurrence patterns the picker cannot represent.
+        populateRepeats();
+
         // Extra canModify check just in case
         if (mode == Utils.MODIFY_UNINITIALIZED || !EditEventHelper.canModifyEvent(mModel)) {
             setWhenString();
@@ -1268,10 +1271,7 @@ public class EditEventView implements View.OnClickListener, DialogInterface.OnCa
                             mOriginalPadding[3]);
                 }
             }
-            if (mModel.mOriginalSyncId == null) {
-                mRruleButton.setEnabled(true);
-            } else {
-                mRruleButton.setEnabled(false);
+            if (mModel.mOriginalSyncId != null) {
                 mRruleButton.setBackgroundDrawable(null);
             }
             mRemindersGroup.setVisibility(View.VISIBLE);

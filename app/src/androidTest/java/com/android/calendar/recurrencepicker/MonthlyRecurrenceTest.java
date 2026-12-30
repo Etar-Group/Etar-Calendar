@@ -33,11 +33,11 @@ public class MonthlyRecurrenceTest {
 
     @Test
     public void unsupportedMonthlyWeekdaysStayOutOfThePicker() {
-        EventRecurrence rule = new EventRecurrence();
-        rule.parse("FREQ=MONTHLY;BYDAY=-2FR");
-        assertFalse(RecurrencePickerDialog.canHandleRecurrenceRule(rule));
-        rule.parse("FREQ=MONTHLY;BYDAY=FR");
-        assertFalse(RecurrencePickerDialog.canHandleRecurrenceRule(rule));
+        for (String byDay : new String[] {"-2FR", "FR", "MO,FR", "1MO,FR", "FR,-1MO"}) {
+            EventRecurrence rule = new EventRecurrence();
+            rule.parse("FREQ=MONTHLY;BYDAY=" + byDay);
+            assertFalse(byDay, RecurrencePickerDialog.canHandleRecurrenceRule(rule));
+        }
     }
 
     @Test
