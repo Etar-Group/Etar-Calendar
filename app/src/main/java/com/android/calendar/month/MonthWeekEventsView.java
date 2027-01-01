@@ -497,10 +497,11 @@ public class MonthWeekEventsView extends SimpleWeekView {
 
     /**
      * Sets the given rectangle to the position of today inside of this week.
+     * It starts below the separator line, like the border of the highlight.
      * Only use it if getTodayHighlightAlpha() is not 0.
      */
     public void getTodayRect(Rect todayRect) {
-        todayRect.set(computeDayLeftPosition(mTodayIndex), 0,
+        todayRect.set(computeDayLeftPosition(mTodayIndex), mDaySeparatorInnerWidth,
                 computeDayLeftPosition(mTodayIndex + 1), mHeight);
     }
 
