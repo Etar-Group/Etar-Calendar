@@ -17,6 +17,9 @@
 package com.android.calendar.month;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.SystemClock;
 import android.util.AttributeSet;
@@ -45,6 +48,8 @@ public class MonthListView extends ListView {
     private static int FLING_TIME = 1000;
     private static int LEFT_RIGHT_DISTANCE = 150;
     private static double LEFT_RIGHT_RATIO = 1.25;
+    // How dark the other days get while today is highlighted, in percent
+    private static final int DIM_PERCENT = 65;
 
     // disposable variable used for time calculations
     protected Time mTempTime;
@@ -52,6 +57,8 @@ public class MonthListView extends ListView {
     private float mLeftRightActionLeft;
     private float mLeftRightActionRight;
     private final Rect mFirstViewRect = new Rect();
+    private final Rect mTodayRect = new Rect();
+    private final Paint mDimPaint = new Paint();
 
     Context mListContext;
 
@@ -92,6 +99,41 @@ public class MonthListView extends ListView {
                 FLING_VELOCITY_DIVIDER *= mScale;
             }
         }
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        super.dispatchDraw(canvas);
+        // Look for the week that highlights today. Nothing is dimmed if there is
+        // none, for example because it was scrolled away.
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof MonthWeekEventsView) {
+                MonthWeekEventsView week = (MonthWeekEventsView) child;
+                if (week.getTodayHighlightAlpha() > 0) {
+                    dimOtherDays(canvas, week);
+                }
+            }
+        }
+    }
+
+    /**
+     * Makes everything darker except for today.
+     *
+     * @param week The week that contains today
+     */
+    private void dimOtherDays(Canvas canvas, MonthWeekEventsView week) {
+        week.getTodayRect(mTodayRect);
+        // Move it from the position in the week to the position in this list
+        mTodayRect.offset(week.getLeft(), week.getTop());
+
+        mDimPaint.setColor(Color.BLACK);
+        mDimPaint.setAlpha(week.getTodayHighlightAlpha() * DIM_PERCENT / 100);
+        // Above, below, left and right of today
+        canvas.drawRect(0, 0, getWidth(), mTodayRect.top, mDimPaint);
+        canvas.drawRect(0, mTodayRect.bottom, getWidth(), getHeight(), mDimPaint);
+        canvas.drawRect(0, mTodayRect.top, mTodayRect.left, mTodayRect.bottom, mDimPaint);
+        canvas.drawRect(mTodayRect.right, mTodayRect.top, getWidth(), mTodayRect.bottom, mDimPaint);
     }
 
     @Override
