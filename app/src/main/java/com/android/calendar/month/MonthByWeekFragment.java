@@ -213,9 +213,11 @@ public class MonthByWeekFragment extends SimpleDayPickerFragment implements
             return NO_SCROLL_POSITION;
         }
         int position = mListView.getLastVisiblePosition();
-        // Do not count a last week that only shows a few pixels
+        // Do not count a last week that only shows a few pixels, but never go
+        // above the first visible week
         int visibleHeight = mListView.getHeight() - child.getTop();
-        if (visibleHeight < WEEK_MIN_VISIBLE_HEIGHT) {
+        if (visibleHeight < WEEK_MIN_VISIBLE_HEIGHT
+                && position > mListView.getFirstVisiblePosition()) {
             position--;
         }
         return position;
