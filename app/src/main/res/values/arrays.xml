@@ -341,6 +341,19 @@
         <!--<item>"3"</item>-->
         <item>"4"</item>
     </string-array>
+    <string-array name="event_text_size_entries" translatable="false">
+        <item>@string/event_text_size_normal</item>
+        <item>@string/event_text_size_large</item>
+        <item>@string/event_text_size_larger</item>
+        <item>@string/event_text_size_largest</item>
+    </string-array>
+    <!-- Size in percent of the normal size, in the same order as the entries above -->
+    <string-array name="event_text_size_values" translatable="false">
+        <item>"100"</item>
+        <item>"125"</item>
+        <item>"150"</item>
+        <item>"175"</item>
+    </string-array>
     <string-array name="number_of_lines" translatable="false">
         <item>"1"</item>
         <item>"2"</item>

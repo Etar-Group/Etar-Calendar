@@ -2,6 +2,13 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:title="@string/preferences_month_view_portrait">
         <ListPreference
+            android:key="pref_event_text_size_vertical"
+            android:title="@string/event_text_size"
+            android:summary="%s"
+            android:entries="@array/event_text_size_entries"
+            android:entryValues="@array/event_text_size_values"
+            android:defaultValue="100" />
+        <ListPreference
             android:key="pref_number_of_lines_vertical"
             android:title="@string/maximum_number_of_lines"
             android:summary="%s"
@@ -20,6 +27,13 @@
             android:defaultValue="false" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/preferences_month_view_landscape">
+        <ListPreference
+            android:key="pref_event_text_size_horizontal"
+            android:title="@string/event_text_size"
+            android:summary="%s"
+            android:entries="@array/event_text_size_entries"
+            android:entryValues="@array/event_text_size_values"
+            android:defaultValue="100" />
         <ListPreference
             android:key="pref_number_of_lines_horizontal"
             android:title="@string/maximum_number_of_lines"
