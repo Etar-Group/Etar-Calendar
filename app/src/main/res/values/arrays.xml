@@ -327,6 +327,17 @@
         <item >on every last Saturday</item>
     </string-array>
 
+    <!-- A fifth occurrence skips months with only four. Order starts with Sunday. -->
+    <string-array name="repeat_by_fifth_weekday">
+        <item>on every fifth Sunday</item>
+        <item>on every fifth Monday</item>
+        <item>on every fifth Tuesday</item>
+        <item>on every fifth Wednesday</item>
+        <item>on every fifth Thursday</item>
+        <item>on every fifth Friday</item>
+        <item>on every fifth Saturday</item>
+    </string-array>
+
     <string-array name="show_time" translatable="false">
         <item>@string/show_time_no</item>
         <item>@string/show_time_start</item>

@@ -56,6 +56,7 @@ import android.widget.ToggleButton;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.fragment.app.DialogFragment;
 
+import com.android.calendar.EventRecurrenceFormatter;
 import com.android.calendar.Utils;
 import com.android.calendar.calendarcommon2.EventRecurrence;
 import com.android.calendar.calendarcommon2.Time;
@@ -138,15 +139,12 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
     private LinearLayout mWeekGroup2;
     // Sun = 0
     private ToggleButton[] mWeekByDayButtons = new ToggleButton[7];
-    /** A double array of Strings to hold the 7x5 list of possible strings of the form:
-     *  "on every [Nth] [DAY_OF_WEEK]", e.g. "on every second Monday",
-     *  where [Nth] can be [first, second, third, fourth, last] */
-    private String[][] mMonthRepeatByDayOfWeekStrs;
-    private LinearLayout mMonthGroup;
     private RadioGroup mMonthRepeatByRadioGroup;
     private RadioButton mRepeatMonthlyByNthDayOfWeek;
+    private RadioButton mRepeatMonthlyByLastDayOfWeek;
     private RadioButton mRepeatMonthlyByNthDayOfMonth;
-    private String mMonthRepeatByDayOfWeekStr;
+    // Keep the numbered option available when the model's selected ordinal is -1.
+    private int mMonthlyOrdinal;
     private Button mDone;
     private OnRecurrenceSetListener mRecurrenceSetListener;
 
@@ -154,8 +152,6 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
     }
 
     static public boolean isSupportedMonthlyByNthDayOfWeek(int num) {
-        // We only support monthlyByNthDayOfWeek when it is greater then 0 but less then 5.
-        // Or if -1 when it is the last monthly day of the week.
         return (num > 0 && num <= FIFTH_WEEK_IN_A_MONTH) || num == LAST_NTH_DAY_OF_WEEK;
     }
 
@@ -204,7 +200,7 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
         }
 
         if (er.freq == EventRecurrence.MONTHLY) {
-            if (er.bydayCount > 1) {
+            if (er.bydayCount > 1 || er.bydayCount != numOfByDayNum) {
                 return false;
             }
             if (er.bydayCount > 0 && er.bymonthdayCount > 0) {
@@ -427,6 +423,17 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
 
         getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
+        Bundle b = getArguments();
+        if (b != null) {
+            String tz = b.getString(BUNDLE_TIME_ZONE);
+            if (!TextUtils.isEmpty(tz)) {
+                mTime.setTimezone(tz);
+            }
+            mTime.set(b.getLong(BUNDLE_START_TIME_MILLIS));
+        } else {
+            mTime.set(System.currentTimeMillis());
+        }
+
         boolean endCountHasFocus = false;
         if (savedInstanceState != null) {
             RecurrenceModel m = (RecurrenceModel) savedInstanceState.get(BUNDLE_MODEL);
@@ -434,32 +441,16 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
                 mModel = m;
             }
             endCountHasFocus = savedInstanceState.getBoolean(BUNDLE_END_COUNT_HAS_FOCUS);
-        } else {
-            Bundle b = getArguments();
-            if (b != null) {
-                mTime.set(b.getLong(BUNDLE_START_TIME_MILLIS));
-
-                String tz = b.getString(BUNDLE_TIME_ZONE);
-                if (!TextUtils.isEmpty(tz)) {
-                    mTime.setTimezone(tz);
-                }
-                mTime.normalize();
-
-                // Time days of week: Sun=0, Mon=1, etc
+        } else if (b != null) {
+            String rrule = b.getString(BUNDLE_RRULE);
+            if (!TextUtils.isEmpty(rrule)) {
+                mModel.recurrenceState = RecurrenceModel.STATE_RECURRENCE;
+                mRecurrence.parse(rrule);
+                copyEventRecurrenceToModel(mRecurrence, mModel);
+            }
+            // Leave the event's weekday checked by default in weekly view.
+            if (mRecurrence.bydayCount == 0) {
                 mModel.weeklyByDayOfWeek[mTime.getWeekDay()] = true;
-                String rrule = b.getString(BUNDLE_RRULE);
-                if (!TextUtils.isEmpty(rrule)) {
-                    mModel.recurrenceState = RecurrenceModel.STATE_RECURRENCE;
-                    mRecurrence.parse(rrule);
-                    copyEventRecurrenceToModel(mRecurrence, mModel);
-                    // Leave today's day of week as checked by default in weekly view.
-                    if (mRecurrence.bydayCount == 0) {
-                        mModel.weeklyByDayOfWeek[mTime.getWeekDay()] = true;
-                    }
-                }
-
-            } else {
-                mTime.set(System.currentTimeMillis());
             }
         }
 
@@ -555,16 +546,6 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
         // In Calendar.java day of week order e.g Sun = 1 ... Sat = 7
         String[] dayOfWeekString = new DateFormatSymbols().getWeekdays();
 
-        mMonthRepeatByDayOfWeekStrs = new String[7][];
-        // from Time.SUNDAY as 0 through Time.SATURDAY as 6
-        mMonthRepeatByDayOfWeekStrs[0] = mResources.getStringArray(R.array.repeat_by_nth_sun);
-        mMonthRepeatByDayOfWeekStrs[1] = mResources.getStringArray(R.array.repeat_by_nth_mon);
-        mMonthRepeatByDayOfWeekStrs[2] = mResources.getStringArray(R.array.repeat_by_nth_tues);
-        mMonthRepeatByDayOfWeekStrs[3] = mResources.getStringArray(R.array.repeat_by_nth_wed);
-        mMonthRepeatByDayOfWeekStrs[4] = mResources.getStringArray(R.array.repeat_by_nth_thurs);
-        mMonthRepeatByDayOfWeekStrs[5] = mResources.getStringArray(R.array.repeat_by_nth_fri);
-        mMonthRepeatByDayOfWeekStrs[6] = mResources.getStringArray(R.array.repeat_by_nth_sat);
-
         // In Time.java day of week order e.g. Sun = 0
         int idx = Utils.getFirstDayOfWeek(getActivity());
 
@@ -622,13 +603,12 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
             }
         }
 
-        mMonthGroup = (LinearLayout) mView.findViewById(R.id.monthGroup);
-        mMonthRepeatByRadioGroup = (RadioGroup) mView.findViewById(R.id.monthGroup);
+        mMonthRepeatByRadioGroup = mView.findViewById(R.id.monthGroup);
         mMonthRepeatByRadioGroup.setOnCheckedChangeListener(this);
-        mRepeatMonthlyByNthDayOfWeek = (RadioButton) mView
-                .findViewById(R.id.repeatMonthlyByNthDayOfTheWeek);
-        mRepeatMonthlyByNthDayOfMonth = (RadioButton) mView
-                .findViewById(R.id.repeatMonthlyByNthDayOfMonth);
+        mRepeatMonthlyByNthDayOfMonth = mView.findViewById(R.id.repeatMonthlyByNthDayOfMonth);
+        mRepeatMonthlyByNthDayOfWeek = mView.findViewById(R.id.repeatMonthlyByNthDayOfTheWeek);
+        mRepeatMonthlyByLastDayOfWeek = mView.findViewById(R.id.repeatMonthlyByLastDayOfTheWeek);
+        initMonthlyWeekdays();
 
         mDone = (Button) mView.findViewById(R.id.done);
         mDone.setOnClickListener(this);
@@ -639,6 +619,29 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
             mEndCount.requestFocus();
         }
         return mView;
+    }
+
+    static boolean isLastWeekdayOfMonth(Time date) {
+        return date.getDay() + 7 > date.getActualMaximum(Time.MONTH_DAY);
+    }
+
+    private void initMonthlyWeekdays() {
+        // Preserve an existing BYDAY even if the edit starts on a different occurrence.
+        int ordinal = mModel.monthlyByNthDayOfWeek;
+        if (ordinal == 0) {
+            mModel.monthlyByDayOfWeek = mTime.getWeekDay();
+        }
+        mMonthlyOrdinal = ordinal > 0 ? ordinal : (mTime.getDay() + 6) / 7;
+        int weekday = mModel.monthlyByDayOfWeek;
+        mRepeatMonthlyByNthDayOfWeek.setText(
+                EventRecurrenceFormatter.getMonthlyWeekday(mResources, weekday, mMonthlyOrdinal));
+
+        // The last weekday can be the fourth or the fifth occurrence in a month.
+        if (ordinal == LAST_NTH_DAY_OF_WEEK || isLastWeekdayOfMonth(mTime)) {
+            mRepeatMonthlyByLastDayOfWeek.setVisibility(View.VISIBLE);
+            mRepeatMonthlyByLastDayOfWeek.setText(EventRecurrenceFormatter.getMonthlyWeekday(
+                    mResources, weekday, LAST_NTH_DAY_OF_WEEK));
+        }
     }
 
     private void togglePickerOptions() {
@@ -653,6 +656,7 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
             mPostEndCount.setEnabled(false);
             mEndDateTextView.setEnabled(false);
             mRepeatMonthlyByNthDayOfWeek.setEnabled(false);
+            mRepeatMonthlyByLastDayOfWeek.setEnabled(false);
             mRepeatMonthlyByNthDayOfMonth.setEnabled(false);
             for (Button button : mWeekByDayButtons) {
                 button.setEnabled(false);
@@ -669,6 +673,7 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
             mPostEndCount.setEnabled(true);
             mEndDateTextView.setEnabled(true);
             mRepeatMonthlyByNthDayOfWeek.setEnabled(true);
+            mRepeatMonthlyByLastDayOfWeek.setEnabled(true);
             mRepeatMonthlyByNthDayOfMonth.setEnabled(true);
             for (Button button : mWeekByDayButtons) {
                 button.setEnabled(true);
@@ -729,7 +734,8 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
         mFreqSpinner.setSelection(mModel.freq);
         mWeekGroup.setVisibility(mModel.freq == RecurrenceModel.FREQ_WEEKLY ? View.VISIBLE : View.GONE);
         mWeekGroup2.setVisibility(mModel.freq == RecurrenceModel.FREQ_WEEKLY ? View.VISIBLE : View.GONE);
-        mMonthGroup.setVisibility(mModel.freq == RecurrenceModel.FREQ_MONTHLY ? View.VISIBLE : View.GONE);
+        mMonthRepeatByRadioGroup.setVisibility(
+                mModel.freq == RecurrenceModel.FREQ_MONTHLY ? View.VISIBLE : View.GONE);
 
         switch (mModel.freq) {
             case RecurrenceModel.FREQ_DAILY:
@@ -748,30 +754,10 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
 
                 if (mModel.monthlyRepeat == RecurrenceModel.MONTHLY_BY_DATE) {
                     mMonthRepeatByRadioGroup.check(R.id.repeatMonthlyByNthDayOfMonth);
-                } else if (mModel.monthlyRepeat == RecurrenceModel.MONTHLY_BY_NTH_DAY_OF_WEEK) {
+                } else if (mModel.monthlyByNthDayOfWeek == LAST_NTH_DAY_OF_WEEK) {
+                    mMonthRepeatByRadioGroup.check(R.id.repeatMonthlyByLastDayOfTheWeek);
+                } else {
                     mMonthRepeatByRadioGroup.check(R.id.repeatMonthlyByNthDayOfTheWeek);
-                }
-
-                if (mMonthRepeatByDayOfWeekStr == null) {
-                    if (mModel.monthlyByNthDayOfWeek == 0) {
-                        mModel.monthlyByNthDayOfWeek = (mTime.getDay() + 6) / 7;
-                        // Since not all months have 5 weeks, we convert 5th NthDayOfWeek to
-                        // -1 for last monthly day of the week
-                        if (mModel.monthlyByNthDayOfWeek >= FIFTH_WEEK_IN_A_MONTH) {
-                            mModel.monthlyByNthDayOfWeek = LAST_NTH_DAY_OF_WEEK;
-                        }
-                        mModel.monthlyByDayOfWeek = mTime.getWeekDay();
-                    }
-
-                    String[] monthlyByNthDayOfWeekStrs =
-                            mMonthRepeatByDayOfWeekStrs[mModel.monthlyByDayOfWeek];
-
-                    // TODO(psliwowski): Find a better way handle -1 indexes
-                    int msgIndex = mModel.monthlyByNthDayOfWeek < 0 ? FIFTH_WEEK_IN_A_MONTH :
-                            mModel.monthlyByNthDayOfWeek;
-                    mMonthRepeatByDayOfWeekStr =
-                            monthlyByNthDayOfWeekStrs[msgIndex - 1];
-                    mRepeatMonthlyByNthDayOfWeek.setText(mMonthRepeatByDayOfWeekStr);
                 }
                 break;
 
@@ -945,6 +931,10 @@ public class RecurrencePickerDialog extends DialogFragment implements OnItemSele
             mModel.monthlyRepeat = RecurrenceModel.MONTHLY_BY_DATE;
         } else if (checkedId == R.id.repeatMonthlyByNthDayOfTheWeek) {
             mModel.monthlyRepeat = RecurrenceModel.MONTHLY_BY_NTH_DAY_OF_WEEK;
+            mModel.monthlyByNthDayOfWeek = mMonthlyOrdinal;
+        } else if (checkedId == R.id.repeatMonthlyByLastDayOfTheWeek) {
+            mModel.monthlyRepeat = RecurrenceModel.MONTHLY_BY_NTH_DAY_OF_WEEK;
+            mModel.monthlyByNthDayOfWeek = LAST_NTH_DAY_OF_WEEK;
         }
         updateDialog();
     }

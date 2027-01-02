@@ -21,6 +21,8 @@ import android.content.res.Resources;
 import android.text.format.DateUtils;
 import android.util.TimeFormatException;
 
+import androidx.annotation.Nullable;
+
 import com.android.calendar.calendarcommon2.EventRecurrence;
 import com.android.calendar.calendarcommon2.Time;
 
@@ -31,8 +33,12 @@ import ws.xsoh.etar.R;
 public class EventRecurrenceFormatter
 {
 
-    private static int[] mMonthRepeatByDayOfWeekIds;
-    private static String[][] mMonthRepeatByDayOfWeekStrs;
+    // Indexed by Time weekday, starting with Sunday.
+    private static final int[] MONTHLY_WEEKDAYS = {
+            R.array.repeat_by_nth_sun, R.array.repeat_by_nth_mon, R.array.repeat_by_nth_tues,
+            R.array.repeat_by_nth_wed, R.array.repeat_by_nth_thurs, R.array.repeat_by_nth_fri,
+            R.array.repeat_by_nth_sat
+    };
 
     public static String getRepeatString(Context context, Resources r, EventRecurrence recurrence,
             boolean includeEndString) {
@@ -105,17 +111,11 @@ public class EventRecurrenceFormatter
             }
             case EventRecurrence.MONTHLY: {
                 if (recurrence.bydayCount == 1) {
-                    int weekday = recurrence.startDate.getWeekDay();
-                    // Cache this stuff so we won't have to redo work again later.
-                    cacheMonthRepeatStrings(r, weekday);
-                    int dayNumber = (recurrence.startDate.getDay() - 1) / 7;
-                    StringBuilder sb = new StringBuilder();
-                    sb.append(r.getString(R.string.monthly));
-                    sb.append(" (");
-                    sb.append(mMonthRepeatByDayOfWeekStrs[weekday][dayNumber]);
-                    sb.append(")");
-                    sb.append(endString);
-                    return sb.toString();
+                    int weekday = EventRecurrence.day2TimeDay(recurrence.byday[0]);
+                    String pattern = getMonthlyWeekday(r, weekday, recurrence.bydayNum[0]);
+                    if (pattern != null) {
+                        return r.getString(R.string.monthly) + " (" + pattern + ")" + endString;
+                    }
                 }
                 return r.getString(R.string.monthly) + endString;
             }
@@ -126,24 +126,20 @@ public class EventRecurrenceFormatter
         return null;
     }
 
-    private static void cacheMonthRepeatStrings(Resources r, int weekday) {
-        if (mMonthRepeatByDayOfWeekIds == null) {
-            mMonthRepeatByDayOfWeekIds = new int[7];
-            mMonthRepeatByDayOfWeekIds[0] = R.array.repeat_by_nth_sun;
-            mMonthRepeatByDayOfWeekIds[1] = R.array.repeat_by_nth_mon;
-            mMonthRepeatByDayOfWeekIds[2] = R.array.repeat_by_nth_tues;
-            mMonthRepeatByDayOfWeekIds[3] = R.array.repeat_by_nth_wed;
-            mMonthRepeatByDayOfWeekIds[4] = R.array.repeat_by_nth_thurs;
-            mMonthRepeatByDayOfWeekIds[5] = R.array.repeat_by_nth_fri;
-            mMonthRepeatByDayOfWeekIds[6] = R.array.repeat_by_nth_sat;
+    /**
+     * Formats a monthly BYDAY ordinal, or returns null for unsupported patterns.
+     * Weekdays use Time numbering (Sunday = 0).
+     */
+    @Nullable
+    public static String getMonthlyWeekday(Resources r, int weekday, int ordinal) {
+        if (ordinal == 5) {
+            return r.getStringArray(R.array.repeat_by_fifth_weekday)[weekday];
         }
-        if (mMonthRepeatByDayOfWeekStrs == null) {
-            mMonthRepeatByDayOfWeekStrs = new String[7][];
+        if (ordinal == -1 || (ordinal >= 1 && ordinal <= 4)) {
+            // The final entry in each translated array means last, not fifth.
+            return r.getStringArray(MONTHLY_WEEKDAYS[weekday])[ordinal == -1 ? 4 : ordinal - 1];
         }
-        if (mMonthRepeatByDayOfWeekStrs[weekday] == null) {
-            mMonthRepeatByDayOfWeekStrs[weekday] =
-                    r.getStringArray(mMonthRepeatByDayOfWeekIds[weekday]);
-        }
+        return null;
     }
 
     /**
