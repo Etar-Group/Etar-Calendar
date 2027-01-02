@@ -209,6 +209,8 @@ public class VEvent {
                 // Continue
             } else if (line.startsWith("END:VEVENT")) {
                 break;
+            } else if (line.startsWith("BEGIN:")) {
+                skipComponent(iter);
             } else if (line.startsWith("ORGANIZER")) {
                 String entry = parseTillNextAttribute(iter, line);
                 mOrganizer = Organizer.populateFromICalString(entry);
@@ -234,6 +236,25 @@ public class VEvent {
                 }
                 String value = entry.substring(indexOfFirstColon + 1);
                 mProperties.put(key, value);
+            }
+        }
+    }
+
+    /**
+     * Skips a component inside the event, like VALARM. Its properties (e.g. the DESCRIPTION of a
+     * reminder) do not belong to the event.
+     */
+    private static void skipComponent(ListIterator<String> iter) {
+        while (iter.hasNext()) {
+            String line = iter.next();
+            if (line.startsWith("END:VEVENT")) {
+                // The component was not closed, let the event end here
+                iter.previous();
+                break;
+            } else if (line.startsWith("END:")) {
+                break;
+            } else if (line.startsWith("BEGIN:")) {
+                skipComponent(iter);
             }
         }
     }
